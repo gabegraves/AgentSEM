@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentSEM · Experiments</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e12;--panel:#12161c;--text:#e6ebf2;--dim:#a5afbe;--line:#2b3544;--blue:#73cfff;--green:#5ed9ab}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:15px 3vw;gap:18px}
+a{color:var(--blue)}header a{text-decoration:none}header strong{letter-spacing:.2px}header span{margin-left:auto;color:var(--dim);font-size:12px}
+main{width:min(1130px,94%);margin:32px auto 60px}h1{font-size:25px;margin:0}h2{font-size:17px;margin:26px 0 9px}p{margin:5px 0 16px;color:var(--dim)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid var(--line);background:var(--line);border-radius:9px;overflow:hidden}
+#stats div{background:var(--panel);padding:14px 18px}small{color:var(--dim);font-size:12px}b{font-variant-numeric:tabular-nums}#stats b{display:block;font-size:24px}
+.table{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #252d39}th{font-size:12px;color:var(--dim);font-weight:500;background:var(--panel)}tr:last-child td{border:0}td:first-child{font-weight:550}
+td:last-child{color:var(--dim)}tr:hover td{background:#131a23}td[data-value="evaluated"],td[data-value="received"]{color:var(--green)}.filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:26px 0 12px}.filter h2{margin:0 auto 0 0}
+select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
+article{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}article span{color:var(--blue);margin-left:12px;font-size:12px}article div{margin:5px 0}article small{font-family:monospace}
+@media(max-width:650px){#stats{grid-template-columns:1fr 1fr}header{flex-wrap:wrap;gap:10px}header span{margin:0}main{margin-top:20px}td,th{padding:8px}.filter h2{width:100%}}
+</style></head>
+<body><header><strong>AgentSEM</strong><a href="/">← Trace review</a><span id="updated" role="status">Loading local data…</span></header>
+<main><h1>Experiments</h1>
+<p>Practice evidence and independent detector research. This page cannot start a microscope.</p>
+<section id="stats"></section>
+<h2>Task progress</h2>
+<p id="mode"></p>
+<div class="table"><table><thead><tr><th>Task</th><th>Family</th><th>Astra</th><th>Neon</th><th>Fable</th><th>Live correct / judged</th><th>Fastest accepted¹</th><th>Last images</th></tr></thead><tbody id="tasks"></tbody></table></div>
+<p><small>¹ Counted seconds and writes before the accepted submission. A dash means no returned practice verdict.</small></p>
+<h2>Practice requests</h2><div id="queue"></div>
+<div class="filter"><h2>Shared notebook</h2><select aria-label="Filter by task" id="which"><option value="">All tasks</option></select><select aria-label="Filter by event" id="kind"><option value="">All events</option></select></div>
+<p>Exploratory observations stay separate from the pilot. Independent participants do not read this notebook.</p>
+<section id="feed"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function tag(n,t){const x=document.createElement(n);if(t!=null)x.textContent=t;return x}
+function link(id,title){const a=tag('a',title);a.href='/#'+encodeURIComponent(id);return a}
+let data;
+function options(el,values){for(const v of new Set(values))if(!Array.from(el.options).some(o=>o.value===v))el.add(new Option(v,v))}
+function feed(){
+ const task=$('which').value,kind=$('kind').value;
+ const items=data.messages.filter(m=>(!task||[m.task,m.recipient].includes(task)||m.recipient==='all')&&(!kind||kind===m.kind));
+ $('feed').replaceChildren(...items.map(m=>{const a=tag('article');a.append(tag('b',m.task+(m.recipient?' → '+m.recipient:'')),tag('span',m.kind),tag('div',m.message),tag('small',[new Date(m.utc*1000).toLocaleString(),m.revision.slice(0,8),m.evidence].filter(Boolean).join(' · ')));return a}));
+ if(!items.length)$('feed').textContent='No events match this filter.'
+}
+function paint(d){
+ data=d;
+ const total=k=>d.tasks.reduce((n,t)=>n+t.stats[k],0);
+ $('stats').replaceChildren(...[['Pilot receipts',d.cells.filter(x=>x.state!=='pending').length+' / 27'],['Practice verdicts',total('first_verdicts')],['Service interruptions',total('infrastructure')],['Saved frames',d.tasks.reduce((n,t)=>n+t.frames,0)]].map(([k,v])=>{const box=tag('div');box.append(tag('small',k),tag('b',v));return box}));
+ $('mode').textContent=d.cells.length?'All models use high effort. Pending means there is no verified receipt yet. Results stay private until comparison.':'Waiting for the coordinator to freeze the research inputs.';
+ $('tasks').replaceChildren(...d.tasks.map(t=>{
+ const row=tag('tr');const s=t.stats;
+ row.append(tag('td',t.task),tag('td',t.family));
+ for(const model of ['gpt-6.3-astra','gemini-4-neon','claude-fable-5-2']){const state=d.cells.find(c=>c.task===t.task&&c.model===model)?.state||'—';const cell=tag('td',state);cell.dataset.value=state;row.append(cell)}
+ row.append(tag('td',s.first_verdicts?s.correct+' / '+s.first_verdicts:'—'));
+ const best=tag('td'),frame=tag('td');if(t.fastest){const c=t.fastest.counters;best.append(link(t.fastest.trace,Number(c.time_used).toFixed(1)+' s · '+c.actions_used))}else best.textContent='—';
+ frame.append(t.trace?link(t.trace,'Review'):'—');row.append(best,frame);return row}));
+ $('queue').replaceChildren(...d.queue.map(q=>tag('article','#'+q.id+' · '+q.task+' · '+q.revision.slice(0,8)+' · '+q.state+(q.reason?' · '+q.reason:''))));
+ if(!d.queue.length)$('queue').textContent='No practice runs requested.';
+ options($('which'),d.tasks.map(t=>t.task));options($('kind'),d.messages.map(m=>m.kind));feed();
+}
+async function refresh(){try{const r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)throw Error();paint(await r.json());$('updated').textContent='Local · '+new Date().toLocaleTimeString()}catch{$('updated').textContent='Update failed · last snapshot retained'}finally{setTimeout(refresh,15000)}}
+$('which').onchange=$('kind').onchange=feed;refresh()
+</script></body></html>

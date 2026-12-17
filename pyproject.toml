@@ -1,0 +1,10 @@
+[project]
+name = "agentsem-replay"
+version = "1.0.0"
+license = "MIT"
+description = "Nine Virtual SEM practice trajectories with an offline image-based controller"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy==2.5.5", "opencv-python-headless==5.1.0.95", "scipy==1.18.1"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]

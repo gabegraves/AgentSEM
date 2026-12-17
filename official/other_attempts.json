@@ -1,0 +1,24 @@
+[
+  {
+    "operator": "Sven",
+    "task": "pad-crack",
+    "accepted": true,
+    "score": 977.24,
+    "attempts": 1,
+    "alarms": 0
+  },
+  {
+    "operator": "agent-2",
+    "task": "cone-angle",
+    "accepted": false,
+    "score": 0.0,
+    "attempts": 1,
+    "alarms": 0,
+    "images": 22,
+    "actions": 24,
+    "meter_s": 14.783735292,
+    "opened_to_verdict_s": 89.098558927,
+    "controller": "0a0cf7e",
+    "trace_sha256": "db6e9de8339334181284f6e6ee05e41bc7c623d9707d3e43f84543bce262a5f3"
+  }
+]

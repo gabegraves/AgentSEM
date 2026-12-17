@@ -1,0 +1,71 @@
+{
+  "patch-unetched": {
+    "frames": 2,
+    "answer": {
+      "value": 5.415348350164407e-05
+    },
+    "first_accepted": true
+  },
+  "particle-size": {
+    "frames": 7,
+    "answer": {
+      "value": 5.301605145782522e-06
+    },
+    "first_accepted": true
+  },
+  "particle-find": {
+    "frames": 5,
+    "answer": {
+      "x": -0.00031460325801187217,
+      "y": -0.00041709139723274786
+    },
+    "first_accepted": true
+  },
+  "cone-angle": {
+    "frames": 10,
+    "answer": {
+      "value": 0.15215105706397317
+    },
+    "first_accepted": true
+  },
+  "patch-etched": {
+    "frames": 2,
+    "answer": {
+      "x": -1.5710730597343717e-06,
+      "y": -5.1068789503824255e-05
+    },
+    "first_accepted": true
+  },
+  "pad-crack": {
+    "frames": 2,
+    "answer": {
+      "x": 0.0005371041788136457,
+      "y": -0.00015000093818108513
+    },
+    "first_accepted": true
+  },
+  "gap-particle": {
+    "frames": 18,
+    "answer": {
+      "x": -9.857125052359623e-05,
+      "y": 1.5859376354654532e-05
+    },
+    "first_accepted": true
+  },
+  "track-short": {
+    "frames": 11,
+    "answer": {
+      "x": -0.00042206424699670216,
+      "y": 0.00023322964835046798
+    },
+    "first_accepted": true
+  },
+  "track-crack": {
+    "frames": 10,
+    "answer": {
+      "x": -0.0004684165361317939,
+      "y": 7.120047950035481e-05
+    },
+    "first_accepted": true
+  }
+}

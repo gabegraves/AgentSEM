@@ -1,0 +1,16 @@
+{
+  "planned": 4,
+  "started": [
+    {
+      "task": "track-short",
+      "first_accepted": true,
+      "reason": "correct"
+    },
+    {
+      "task": "track-crack",
+      "first_accepted": false,
+      "reason": "target not sharp"
+    }
+  ],
+  "stream_bits": 8
+}

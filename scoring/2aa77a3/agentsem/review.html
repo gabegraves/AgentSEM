@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentSEM · Trace review</title>
+<style>
+:root{
+  --bg:#0b0e12;--panel:#12161c;--panel2:#171c24;--line:#232a35;--line2:#2e3746;
+  --text:#e6ebf2;--dim:#a5afbe;--faint:#8592a6;--accent:#5cc8ff;
+  --pass:#3ecf8e;--fail:#ff5d6c;--defer:#f5b94a;--mark:#ff5d6c;
+  --neon:#b48cff;--astra:#3ecfb0;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#2e3746 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2a3240;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:#3a4556}
+::-webkit-scrollbar-track{background:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+kbd{font:11px var(--mono);padding:0 4px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;color:var(--dim);background:var(--panel2)}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+.hidden{display:none!important}
+
+header{height:52px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:650;letter-spacing:.2px;white-space:nowrap}
+.brand span{color:var(--accent)}
+.boardlink{color:var(--accent);font-size:12px;text-decoration:none}
+.progress{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.bar{flex:0 1 220px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.counts{white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}
+.counts b{color:var(--text);font-weight:600}
+.tools{display:flex;gap:8px;align-items:center}
+.field{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;outline:none}
+.field:focus{border-color:var(--accent)}
+.iconbtn{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;color:var(--dim)}
+.iconbtn:hover{color:var(--text);border-color:var(--faint)}
+#menu{display:none}
+
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr) minmax(460px,560px);grid-template-areas:"list ctx ctx" "list view side";grid-template-rows:auto minmax(0,1fr);height:calc(100% - 52px)}
+#listpane{grid-area:list;border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+#view{grid-area:view;overflow:auto;padding:16px 20px 40px;min-height:0;--fitw:min(1100px,max(420px,calc((100vh - var(--fold,230px))*4/3)))}
+#ctx{grid-area:ctx;border-bottom:1px solid var(--line);background:var(--panel2);padding:8px 20px 10px}
+#ctx:empty{display:none}
+#side{grid-area:side;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--panel)}
+
+#list{list-style:none;margin:0;padding:6px}
+.item{display:grid;grid-template-columns:10px 1fr auto;gap:2px 8px;align-items:center;padding:7px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--panel2)}
+.item.cur{background:#1a2230;border-color:#2b3a50}
+.item .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--faint)}
+.dot.pass{background:var(--pass);border-color:var(--pass)}.dot.fail{background:var(--fail);border-color:var(--fail)}.dot.defer{background:var(--defer);border-color:var(--defer)}
+.item .id{font:600 12px var(--sans)}
+.item .traceid{grid-column:2/4;font:11px var(--mono);color:var(--faint)}
+.item .meta{flex-wrap:wrap;grid-column:2/4;color:var(--faint);font-size:11.5px;display:flex;gap:8px;white-space:nowrap;overflow:hidden}
+.item .fr{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.item .fr.zero{color:var(--fail)}
+.empty{padding:24px;color:var(--dim);text-align:center}
+
+.titlebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.titlebar h1{font:12px var(--mono);color:var(--dim);margin:0;cursor:copy;overflow:hidden;text-overflow:ellipsis;max-width:10ch}
+.titlebar strong{font-size:18px}
+.outcome-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--panel2);margin:0 0 10px;border-radius:6px}
+@media(max-width:600px){header .tools{flex-wrap:wrap}.counts{white-space:normal}.progress .bar{display:none}}
+.chip{font-size:11.5px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:7px;padding:6px 11px;text-decoration:none;color:var(--text);display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--faint)}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+
+.stage{position:relative;width:100%;max-width:var(--fitw);aspect-ratio:4/3;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.stage img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;image-rendering:auto;display:block}
+.stage .hud{position:absolute;left:10px;top:10px;display:flex;gap:6px}
+.stage .hud span{font:11.5px var(--mono);background:rgba(0,0,0,.65);padding:3px 7px;border-radius:5px;color:#cfd8e3}
+.stage .hud .ov{color:#ffd166}
+.stage .tools{position:absolute;right:10px;top:10px}
+.stage .tools a,.stage .tools button{background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.15);color:#dfe6ee;border-radius:6px;padding:3px 8px;font-size:12px;text-decoration:none}
+.outage{text-align:center;padding:30px;max-width:460px}
+.outage h2{margin:0 0 8px;font-size:16px;color:var(--defer)}
+.outage p{margin:4px 0;color:var(--dim)}
+
+.strip{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;max-width:var(--fitw)}
+.thumb{flex:0 0 auto;width:84px;border:2px solid transparent;border-radius:6px;padding:0;background:#000;position:relative;overflow:hidden}
+.thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;opacity:.75}
+.thumb:hover img,.thumb.cur img{opacity:1}
+.thumb.cur{border-color:var(--accent)}
+.thumb span{position:absolute;left:3px;bottom:2px;font:10px var(--mono);color:#fff;text-shadow:0 0 3px #000}
+
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:12px;max-width:var(--fitw)}
+.meta-grid div{background:var(--panel);padding:6px 10px}
+.meta-grid dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--faint)}
+.meta-grid dd{margin:0;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
+
+details.card{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:var(--fitw)}
+details.card>summary{cursor:pointer;padding:9px 12px;color:var(--dim);list-style:none;display:flex;gap:8px;align-items:center}
+details.card>summary::before{content:"▸";color:var(--faint)}
+details.card[open]>summary::before{content:"▾"}
+.card .body{padding:0 12px 12px}
+.brief{white-space:pre-wrap;color:#c9d2de}
+.ref{margin-top:14px;border:1px solid #3a3320;background:#16140e;border-radius:8px;padding:12px;max-width:var(--fitw)}
+.ref h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--defer)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:12.5px}
+.kv dt{color:var(--dim)}.kv dd{margin:0;font-family:var(--mono);word-break:break-word}
+.outcome{font-weight:600}
+.outcome.correct{color:var(--pass)}.outcome.wrong{color:var(--fail)}
+
+/* task and project context band (blind: reads only the task, brief and opening event) */
+.proj{margin:0 0 7px;font-size:12px;line-height:1.55;color:var(--dim);display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px}
+.proj-seg{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+.proj b,.eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);font-weight:600}
+.ctx-head{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ctx-head h2{margin:0 4px 0 0;font:650 16px/1.3 var(--sans)}
+.ctx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 22px;margin-top:7px}
+.ctx-grid>div+div{border-left:1px solid var(--line);padding-left:18px}
+#ctx-goal{margin:2px 0 7px;font:500 13.5px/1.4 var(--sans);color:var(--text)}
+#ctx-pass{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
+#ctx ul{margin:3px 0 0;padding-left:15px;color:#c9d2de;font-size:12.5px;line-height:1.4}
+.not{margin:5px 0 0;font-size:12.5px;color:var(--dim)}
+.not b{color:var(--defer)}
+.ctx-panel{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);max-height:min(40vh,320px);overflow:auto}
+.ctx-compact-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-top:5px}
+#ctx.compact .proj{margin:0 0 4px;font-size:11.5px;line-height:1.4}
+#ctx.compact #ctx-goal{margin:0;font-size:13px}
+.ctx-solo{grid-template-columns:minmax(0,1fr)}
+#ctx-rules .kv dd{font-family:var(--sans);color:#c9d2de}
+
+/* annotation */
+#annot{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel2);flex:0 1 auto;min-height:0;max-height:max(180px,calc(100% - 216px));display:flex;flex-direction:column;overflow-y:auto}
+.verdicts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex-shrink:0}
+.vbtn{border:1.5px solid var(--line2);background:var(--panel);border-radius:9px;padding:10px 6px;font-weight:650;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .12s,border-color .12s}
+.vbtn kbd{font-weight:400}
+.vbtn.pass{color:var(--pass)}.vbtn.fail{color:var(--fail)}.vbtn.defer{color:var(--defer)}
+.vbtn.pass[aria-pressed=true]{background:var(--pass);border-color:var(--pass);color:#04150d}
+.vbtn.fail[aria-pressed=true]{background:var(--fail);border-color:var(--fail);color:#1d0306}
+.vbtn.defer[aria-pressed=true]{background:var(--defer);border-color:var(--defer);color:#1d1403}
+.vbtn[aria-pressed=true] kbd{background:rgba(0,0,0,.15);color:inherit;border-color:rgba(0,0,0,.25)}
+.stepline{margin:10px 0 8px;display:flex;align-items:center;gap:8px;font-size:12.5px;min-height:24px;flex-shrink:0}
+.stepline .flag{color:var(--mark);font-weight:600}
+.linkbtn{background:none;border:none;color:var(--dim);text-decoration:underline;padding:0}
+.noteshead{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);flex-shrink:0}
+.noteshead .linkbtn{text-transform:none;letter-spacing:0;font-size:12px}
+#notes{width:100%;min-height:72px;max-height:320px;resize:vertical;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;outline:none;font:13px/1.5 var(--sans)}
+#notes:focus{border-color:var(--accent)}
+#notes-rendered{flex:0 1 auto;min-height:72px;max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scroll-behavior:smooth}
+.ncard{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel);border-radius:8px;padding:8px 12px;font:13px/1.55 var(--sans)}
+.ncard.neon{border-left-color:var(--neon)}.ncard.astra{border-left-color:var(--astra)}.ncard.consensus{border-left-color:var(--defer)}.ncard.win{border-left-color:var(--pass)}
+.ncard .nh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:3px}
+.ncard .nh b{font-size:12.5px;font-weight:650;color:#9fd8ff}
+.ncard.neon .nh b{color:#d2bcff}.ncard.astra .nh b{color:#7fe8cf}.ncard.consensus .nh b{color:#f7cd78}.ncard.win .nh b{color:#7ee0b5}
+.ncard p{margin:4px 0 0;white-space:pre-wrap;color:#d3dae5;overflow-wrap:anywhere}
+.ncard .tag{font-size:11px;color:var(--dim);background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:0 7px}
+.ncard button.tag{cursor:pointer;color:var(--accent)}
+code{font:11.5px var(--mono);background:#0e1218;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:#e9d9a6}
+.savebar{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;flex-shrink:0}
+#status{color:var(--dim)}
+#status.err{color:var(--fail)}#status.ok{color:var(--pass)}#status.busy{color:var(--accent)}
+#conflict{margin-top:8px;padding:8px 10px;border:1px solid var(--fail);background:#2a1014;color:#ffc9cf;border-radius:8px;font-size:12.5px}
+#conflict button{margin-left:6px}
+
+/* timeline */
+.tlhead{padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px;flex-shrink:0}
+#timeline{overflow:auto;flex:1 1 0;min-height:0;padding:6px 8px 40px}
+.grp{margin:6px 0}
+.grp>summary{list-style:none;cursor:pointer;padding:6px 8px;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);display:flex;gap:10px;align-items:baseline;position:sticky;top:-6px;background:var(--panel);z-index:1;border-bottom:1px solid var(--line)}
+.grp>summary .dim{text-transform:none;letter-spacing:0;font-weight:400;font-size:11.5px;color:var(--faint)}
+.ev{border-left:2px solid var(--line2);margin-left:10px;padding:0}
+.ev>.row{display:grid;grid-template-columns:34px 64px 84px 1fr;gap:6px;align-items:baseline;padding:4px 8px;border-radius:0 6px 6px 0;cursor:pointer;font-size:12.5px}
+.ev>.row:hover{background:var(--panel2)}
+.ev.sel>.row{background:#1a2230}
+.ev .ix{font:11px var(--mono);color:var(--faint);text-align:right}
+.ev .t{font:11px var(--mono);color:var(--faint)}
+.ev .name{font:600 11.5px var(--mono)}
+.ev .sum{color:#c2cbd8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ev.k-decision{border-left-color:#b48cff}.ev.k-decision .name{color:#c9a8ff}
+.ev.k-set .name,.ev.k-applied .name{color:#7fc4ff}
+.ev.k-frame .name,.ev.k-acquired .name{color:#7ee0b5}
+.ev.k-stopped,.ev.k-error{border-left-color:var(--fail)}.ev.k-stopped .name{color:var(--fail)}
+.ev.k-proposal .name,.ev.k-submit .name,.ev.k-verdict .name{color:var(--defer)}
+.ev.marked{border-left-color:var(--mark);border-left-width:3px}
+.ev.marked .ix::after{content:" ⚑";color:var(--mark)}
+.ev.after>.row{opacity:.55}
+.ev .detail{padding:4px 8px 12px 14px}
+.ev .detail .acts{display:flex;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
+pre.json{margin:0;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font:11.5px/1.45 var(--mono);overflow:auto;max-height:340px;white-space:pre}
+
+/* structured event inspector */
+.evcard{border:1px solid var(--line2);border-radius:9px;background:var(--bg);overflow:hidden}
+.evhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.evtitle{font-weight:650;font-size:13.5px;color:var(--text)}
+.evsub{font:11px var(--mono);color:var(--faint)}
+.tchip{font:11.5px var(--mono);color:var(--dim);background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.pill{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap;color:var(--dim)}
+.pill.good{color:var(--pass);border-color:#1f6b4b;background:#0d2219}
+.pill.bad{color:var(--fail);border-color:#7a2a33;background:#2a1014}
+.pill.model{color:#9fd8ff;border-color:#24506b;background:#0e1d29;font-family:var(--mono);font-weight:500}
+.pill.tok{color:#e7cf8f;border-color:#55461f;background:#1b170c;font-weight:500}
+.evbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:12px}
+.evmeta{font-size:11.5px;color:var(--faint)}
+.sect h5,.plabel{margin:0 0 5px;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);font-weight:600}
+table.kvt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.kvt th{text-align:left;font-weight:500;color:var(--dim);padding:4px 14px 4px 0;vertical-align:top;white-space:nowrap;width:1%}
+table.kvt td{padding:4px 0;font:12px/1.45 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--text)}
+table.kvt>tbody>tr+tr>th,table.kvt>tbody>tr+tr>td{border-top:1px solid #1a2029}
+table.kvt.nested{background:var(--panel);border:1px solid var(--line);border-radius:6px;border-collapse:separate;border-spacing:0}
+table.kvt.nested th{padding:3px 12px 3px 8px;font-size:12px}table.kvt.nested td{padding:3px 8px 3px 0}
+.bool.yes{color:var(--pass)}.bool.no{color:var(--fail)}
+.reason{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 12px;border-radius:8px;background:#1b1810;border:1px solid #4a3c1c;color:#f3dfae;font-size:13px}
+.reason.bad{background:#211015;border-color:#5c2630;color:#ffd0d5}
+.reason .rlabel{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);font-weight:600}
+.reason .rtext{font-weight:600}
+.reason code{color:var(--dim);background:transparent}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table.sub{border-collapse:collapse;font:11.5px var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.sub th{font:600 10.5px var(--sans);color:var(--faint);text-align:left;background:var(--panel2);padding:4px 9px;position:sticky;top:0}
+table.sub td{padding:3px 9px;border-top:1px solid #1a2029}
+table.sub tbody tr:nth-child(even){background:#0f1319}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.vchip{font:11.5px var(--mono);background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;color:var(--text)}
+.longtext{white-space:pre-wrap;font:12px/1.5 var(--mono);max-height:180px;overflow:auto;color:#c9d2de}
+.prose{font:13px/1.55 var(--sans);color:#d8dfe9;border-radius:0 7px 7px 0;padding:7px 11px}
+.prose p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.prose.reasoning{border-left:3px solid var(--neon);background:#15121d;color:#d6cceb}
+.prose.message{border-left:3px solid var(--accent);background:#0f1822}
+.call{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.call+.call{margin-top:8px}
+.callhead{display:flex;gap:8px;align-items:center;padding:5px 10px;background:var(--panel);flex-wrap:wrap}
+.tool{font:600 11.5px var(--mono);color:#c9a8ff}
+.iolabel{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.7px;color:var(--faint);padding:6px 10px 2px;background:#080a0d;border-top:1px solid var(--line)}
+pre.code{margin:0;padding:6px 10px 8px;font:11.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:260px;background:#080a0d;color:#b9c4d2}
+pre.code.cmd{color:#eef2f7;background:#0c1016}
+pre.code.err{color:#ffc78a}
+.ack{font:11px/1.45 var(--mono);color:var(--faint);padding:5px 10px 7px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+details.rawjson,details.subsec{margin-top:10px}
+details.subsec{margin-top:0}
+details.rawjson>summary,details.subsec>summary{cursor:pointer;color:var(--faint);font-size:11.5px;list-style:none;padding:3px 0;user-select:none}
+details.subsec>summary{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+details.rawjson>summary::before,details.subsec>summary::before{content:"▸ ";}
+details.rawjson[open]>summary::before,details.subsec[open]>summary::before{content:"▾ "}
+details.rawjson>summary:hover,details.subsec>summary:hover{color:var(--text)}
+details.rawjson>pre.json{margin-top:4px}
+.j-k{color:#8cc8ff}.j-s{color:#b5e48c}.j-n{color:#ffcf70}.j-b{color:#ff9ac1}
+.masked{filter:blur(5px);user-select:none}
+.sum.masked{filter:none;color:var(--faint);font-style:italic}
+
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:20;display:flex;align-items:center;justify-content:center;overflow:auto}
+#lightbox img{max-width:100vw;max-height:100vh;cursor:zoom-in}
+#lightbox.actual{display:block}
+#lightbox.actual img{max-width:none;max-height:none;cursor:zoom-out}
+#lightbox .lbbar{position:fixed;top:12px;right:14px;display:flex;gap:8px;z-index:21}
+#help{position:fixed;inset:0;background:rgba(5,7,10,.75);z-index:30;display:flex;align-items:center;justify-content:center}
+#help .box{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:18px 22px;min-width:320px}
+#help h3{margin:0 0 10px}
+#help dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+#help dd{margin:0;color:var(--dim)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);padding:7px 14px;border-radius:8px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+
+@media (max-width:1280px){.layout{grid-template-columns:200px minmax(0,1fr) minmax(400px,460px)}}
+@media (max-width:1000px){
+  html,body{height:auto}
+  header{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
+  .progress{order:3;flex-basis:100%}
+  #menu{display:inline-block}
+  .layout{display:block;height:auto}
+  #listpane{display:none;max-height:45vh;border-right:none;border-bottom:1px solid var(--line)}
+  #listpane.open{display:block}
+  #view{padding:12px}
+  #side{border-left:none;border-top:1px solid var(--line);overflow:visible}
+  #annot{max-height:none;overflow:visible}
+  #timeline{max-height:none}
+  .stage,.strip,.meta-grid,details.card,.ref{max-width:none}
+  #ctx{padding:10px 12px}
+  .ctx-grid{grid-template-columns:1fr 1fr}
+  .ctx-grid>:first-child{grid-column:1/-1}
+  .ctx-grid>:nth-child(2){border-left:none;padding-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <button id="menu" class="iconbtn" title="Traces">☰</button>
+  <div class="brand">Agent<span>SEM</span> · review</div>
+  <a href="/board" class="boardlink">Experiments ↗</a>
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+    <div class="counts" id="counts">Loading…</div>
+  </div>
+  <div class="tools">
+    <select id="filter-label" class="field" title="Filter by label">
+      <option value="all">All traces</option>
+      <option value="unlabeled">Unlabeled</option>
+      <option value="pass">Pass</option>
+      <option value="fail">Fail</option>
+      <option value="defer">Defer</option>
+    </select>
+    <label class="dim" style="white-space:nowrap"><input type="checkbox" id="filter-frames"> with frames</label>
+    <input id="jump" class="field mono" placeholder="Jump to id  /" size="14" autocomplete="off" spellcheck="false">
+    <button class="iconbtn" id="helpbtn" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="listpane"><ul id="list"></ul></nav>
+  <section id="ctx" aria-label="Task and project goals"></section>
+  <main id="view"><div class="empty">Loading traces…</div></main>
+  <aside id="side">
+    <section id="annot">
+      <div class="verdicts">
+        <button class="vbtn pass" id="btn-pass" aria-pressed="false">Pass <kbd>1</kbd></button>
+        <button class="vbtn fail" id="btn-fail" aria-pressed="false">Fail <kbd>2</kbd></button>
+        <button class="vbtn defer" id="btn-defer" aria-pressed="false">Defer <kbd>D</kbd></button>
+      </div>
+      <div class="stepline" id="stepline"></div>
+      <div class="noteshead"><span>Review notes</span><span class="spacer"></span><button class="linkbtn hidden" id="notes-edit">Edit notes <kbd>N</kbd></button></div>
+      <div id="notes-rendered" class="hidden"></div>
+      <textarea id="notes" placeholder="What went wrong, or right? First problem, why, what should have happened…"></textarea>
+      <div class="savebar">
+        <span id="status">—</span>
+        <span class="spacer"></span>
+        <button class="linkbtn" id="copycase" title="Copy review link, first problem, frame and notes">Copy case</button>
+        <button class="linkbtn" id="undo">Undo <kbd>U</kbd></button>
+        <button class="btn" id="savenext">Save &amp; next <kbd>⌘↵</kbd></button>
+      </div>
+      <div id="conflict" class="hidden"></div>
+    </section>
+    <div class="tlhead"><b style="color:var(--text)">Timeline</b><span id="tlcount"></span><span class="spacer"></span>
+      <button class="linkbtn" id="expandall">expand groups</button></div>
+    <div id="timeline"></div>
+  </aside>
+</div>
+<div id="lightbox" class="hidden"><div class="lbbar"><a class="btn" id="lbraw" target="_blank" rel="noopener">View raw ↗</a><button class="btn" id="lbclose">Close <kbd>Esc</kbd></button></div><img id="lbimg" alt=""></div>
+<div id="help" class="hidden"><div class="box"><h3>Keyboard</h3><dl>
+  <dt><kbd>←</kbd> <kbd>→</kbd> / <kbd>K</kbd> <kbd>J</kbd></dt><dd>Previous / next trace</dd>
+  <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>D</kbd></dt><dd>Pass / Fail / Defer (again clears)</dd>
+  <dt><kbd>U</kbd></dt><dd>Undo last change on this trace</dd>
+  <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd>
+  <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Select timeline step</dd>
+  <dt><kbd>Enter</kbd></dt><dd>Expand / collapse selected step</dd>
+  <dt><kbd>M</kbd></dt><dd>Mark selected step as first problem</dd>
+  <dt><kbd>N</kbd></dt><dd>Edit / focus notes (<kbd>Esc</kbd> leaves)</dd>
+  <dt><kbd>G</kbd></dt><dd>Show / hide task checks</dd>
+  <dt><kbd>R</kbd></dt><dd>Reveal agent answer, verdict and summary</dd>
+  <dt><kbd>O</kbd></dt><dd>Toggle answer overlay (after reveal)</dd>
+  <dt><kbd>Z</kbd></dt><dd>Zoom current frame</dd>
+  <dt><kbd>L</kbd></dt><dd>Open in Langfuse</dd>
+  <dt><kbd>/</kbd></dt><dd>Jump to trace id</dd>
+  <dt><kbd>⌘S</kbd> · <kbd>⌘↵</kbd></dt><dd>Save · Save and next</dd>
+</dl></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const API = "/api/traces";
+const taskNames = {"particle-find":"Loose particle","particle-size":"Particle diameter","pad-crack":"Cracked pad","gap-particle":"Electrode gap","track-crack":"Open track","track-short":"Short circuit","patch-etched":"Missing pillars","patch-unetched":"Unetched film","cone-angle":"Pillar taper"};
+const taskTitle = t => taskNames[t.replace(/^try-hunt-/,"")] || t;
+// What the reviewer should check per task. Copy is physically checked against the challenge specs.
+const TASK_CTX = {
+  "particle-find": {specimen: "Specimen varies per run", kind: "locate", tol: "within 2.0 µm of the centre",
+    goal: "Find the centre of the large loose particle on the sample. Report stage X and Y.",
+    look: ["One large particle lying loose on top of the surface, with a closed round outline.", "The final frame shows the whole particle, centred and crisp."],
+    not: "smaller dust, other surface defects, and bright wires or edges that belong to the specimen.",
+    watch: ["Settles on a smaller speck or a specimen feature instead of the large particle.", "Charging streaks smear the rim, so the centre comes from a distorted outline.", "The reported X/Y does not match where the particle sits in the final frame."]},
+  "particle-size": {specimen: "Specimen varies per run", kind: "measure", tol: "within 4% of the true diameter",
+    goal: "Measure the diameter of the large loose particle, in metres.",
+    look: ["The whole particle in one sharp frame, with a clean round rim all the way round.", "The diameter is taken on the rim itself, using that frame's pixel size."],
+    not: "the bright glow just outside the rim (it makes the particle look bigger), and smaller dust.",
+    watch: ["Measures a blurred or stretched (astigmatic) outline, so the fit is off by more than 4%.", "Stage tilt or rotation not levelled, so the particle is foreshortened.", "Sizes the wrong particle, or rejects every candidate as not round."]},
+  "pad-crack": {specimen: "SOI MEMS sensor · gold contact pads", kind: "locate", tol: "within 1.5 µm of the midpoint",
+    goal: "Find the middle of the narrow crack inside a gold contact pad on the MEMS sensor. Report stage X and Y.",
+    look: ["A thin dark line running inside a bright gold pad.", "The answer sits on the crack, halfway along its length."],
+    not: "bright dust or fibres on the pad, the pad's own edges, gold tracks entering the pad, and the dark substrate around it.",
+    watch: ["Stops at one pad without checking the others for the crack.", "Marks one end of the crack, or a pad edge, instead of the midpoint.", "Close-up is too soft to show the crack clearly."]},
+  "gap-particle": {specimen: "SOI MEMS sensor · comb fingers", kind: "locate", tol: "within 0.45 µm of the centre",
+    goal: "Find the centre of a particle smaller than 1 µm lying in a gap between the electrode fingers. Report stage X and Y.",
+    look: ["A tiny speck sitting in the dark gap between two comb fingers.", "It is still there, in the same place, in the close-up frame."],
+    not: "the square release holes (about 10 µm), finger tips and walls, the cavity rim, and one-frame noise specks.",
+    watch: ["Locks onto a noise speck or a finger edge; the candidate vanishes at higher magnification.", "Charging drift shifts the scene by more than 0.45 µm between the last frame and the answer.", "Magnification too low for a sub-1 µm particle to span ≥ 15 px sharply."]},
+  "track-crack": {specimen: "ASIC chip · stepped window · M4", kind: "locate", tol: "within 0.6 µm of the centre",
+    goal: "Find the centre of a complete break in one wire on the fourth metal layer (M4), inside the stepped window on the chip. Report stage X and Y.",
+    look: ["One wire cut all the way across, with a clear gap between its two ends.", "It is on the M4 step of the window, and the neighbouring wires are intact."],
+    not: "surface scratches (they run across several wires), dust lying over a wire, and nicks that do not cut the wire through.",
+    watch: ["Searches the wrong step of the window, or drifts outside the window.", "Charging blurs the frames and shifts the scene by more than 0.6 µm.", "Answers from an unconfirmed dark spot instead of a break checked in a sharp close-up."]},
+  "track-short": {specimen: "ASIC chip · stepped window · M3", kind: "locate", tol: "within 0.6 µm of the centre",
+    goal: "Find the centre of the metal particle that joins two neighbouring wires on the third metal layer (M3), inside the stepped window on the chip. Report stage X and Y.",
+    look: ["A bright metal blob in the gap that touches both neighbouring wires.", "It is on the M3 step of the window, sitting on the surface."],
+    not: "a line crossing several gaps in a row (a buried wire showing through), dust touching only one wire, and noise specks.",
+    watch: ["Searches the wrong step of the window, or drives the stage outside the window.", "Charging drift moves the scene by more than 0.6 µm before the answer.", "Reports one edge of the blob, not its centre (a round particle can span several gaps)."]},
+  "patch-etched": {specimen: "Metalens · pillar field", kind: "locate", tol: "within 3.0 µm of the centre",
+    goal: "Find the centre of the square on the metalens where both the film and the pillars are missing. Report stage X and Y.",
+    look: ["A square with a flat, smooth inside and no pillar texture.", "Its inside is dark, like the bare glass outside the lens."],
+    not: "the other flat square where the film is still there (brighter than bare glass), the separate test array beside the lens, and dust.",
+    watch: ["Picks the film-covered square instead of the bare one.", "The square is cut off by the frame edge, so the centre is estimated from part of it.", "Close-up too blurred to show that the inside has no pillars."]},
+  "patch-unetched": {specimen: "Metalens · pillar field", kind: "measure", tol: "within 3% of the true side length",
+    goal: "Measure the side length of the unetched square on the metalens, in metres: a flat film with no pillars.",
+    look: ["A square of flat, intact film with no pillars, brighter than the bare glass outside the lens.", "Both opposite edges sit inside one sharp frame, and the length is taken straight across, square to the sides."],
+    not: "the bare square where the film is gone too (dark like glass), and the separate test array beside the lens.",
+    watch: ["Measures the bare square, or a diagonal instead of a side.", "Tilt, stage rotation or scan rotation left on, so the side is foreshortened or skewed.", "Edges are blurred, or the square fills too little of the frame for a 3% reading."]},
+  "cone-angle": {specimen: "Metalens · test area beside the lens", kind: "measure", tol: "within 10% of the true angle",
+    goal: "Measure the angle between the pillar sidewall and the vertical, in radians, in the test area beside the metalens. The pillars are 0.6 µm tall.",
+    look: ["Whole pillars in the square test array beside the round lens.", "Sharp enough to show the sloped sidewall as a ring around the flat top."],
+    not: "pillars on the lens itself, pillars cut off at the frame edge, dust, and a thin bright edge glow mistaken for the sidewall.",
+    watch: ["Astigmatism or wrong focus leaves streaked pillars, so the sidewall width is really blur.", "Works far from the normal working distance (about 10 mm), or tilts into a touch alarm.", "Gives the angle in degrees, or measures it from the surface instead of from the vertical."]},
+};
+const taskCard = t => TASK_CTX[String(t || "").replace(/^try-hunt-/, "")] || null;
+const SPECIMENS = {soimems: "SOI MEMS sensor", asic: "ASIC chip", metalens: "Metalens", varies: "Specimen varies per run"};
+const ctxFullDefault = () => {
+  try { const v = localStorage.getItem("agentsem.ctxFull"); if (v === "1" || v === "0") return v === "1"; } catch {}
+  return matchMedia("(min-width:1281px) and (min-height:860px)").matches;
+};
+const HIDDEN = new Set(["proposal", "submit", "verdict", "decision", "closed", "detached"]); // agent answer: shown only after reveal
+const S = {
+  list: [], filtered: [], details: {}, drafts: {}, revs: {}, undo: {}, savers: {}, conflict: {}, failed: {},
+  id: null, frame: 0, sel: null, open: new Set(), rawOpen: new Set(), reveal: false, overlay: false, editNotes: false, notesKey: null,
+  ctxFull: ctxFullDefault(), ctxOpen: null, ctxKey: null,
+};
+
+// ---------- utilities ----------
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "text") n.textContent = v; else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c.nodeType ? c : String(c));
+  return n;
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const safeUrl = u => (typeof u === "string" && /^(https?:\/\/|\/(?!\/)|\.{0,2}\/?[\w-])/i.test(u) && !/^\s*javascript:/i.test(u)) ? u : null;
+const when = t => t ? new Date(t * 1000).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "—";
+
+// ---------- units: every number that has a unit shows it ----------
+const pad2 = n => String(n).padStart(2, "0");
+const int = v => Math.round(v).toLocaleString("en-US");
+function nice(v) { // unitless numbers: scores, qualities, counts
+  if (typeof v !== "number") return String(v);
+  if (!Number.isFinite(v)) return String(v);
+  if (v === 0) return "0";
+  const a = Math.abs(v);
+  if (a >= 1e9 || a < 1e-3) return v.toExponential(2);
+  if (a >= 100) return v.toLocaleString("en-US", {maximumFractionDigits: a >= 1000 ? 0 : 1});
+  return String(+v.toPrecision(4));
+}
+const sig3 = x => { const a = Math.abs(x); return x.toFixed(a >= 99.95 ? 0 : a >= 9.995 ? 1 : 2); };
+function lenStr(m) { // metres, auto-scaled
+  const a = Math.abs(m);
+  if (a === 0) return "0 µm";
+  if (a < 1e-6) return `${sig3(m * 1e9)} nm`;
+  if (a < 1e-3) return `${sig3(m * 1e6)} µm`;
+  if (a < 1) return `${sig3(m * 1e3)} mm`;
+  return `${nice(m)} m`;
+}
+const coordStr = m => { const v = m * 1e6; return Math.abs(v) < 0.005 ? "0.00 µm" : `${v > 0 ? "+" : ""}${v.toFixed(2)} µm`; };
+const since = s => { // compact elapsed for timeline rows
+  if (typeof s !== "number") return "";
+  if (s < 60) return `+${s.toFixed(1)} s`;
+  const t = Math.round(s), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+  return h ? `+${h}h ${pad2(m)}m ${pad2(t % 60)}s` : `+${m}m ${pad2(t % 60)}s`;
+};
+function durSplit(s) { const r = Math.round(s * 10) / 10, m = Math.floor(r / 60); return `${m}m ${(r - m * 60).toFixed(1).padStart(4, "0")} s`; }
+function dur(s) { // detail durations
+  if (typeof s !== "number" || !Number.isFinite(s)) return "—";
+  const a = Math.abs(s);
+  if (a < 60) return `${s.toFixed(a > 0 && a < 1 ? 2 : 1)} s`;
+  return `${durSplit(s)} (${s.toFixed(1)} s)`;
+}
+const turnTime = s => typeof s !== "number" ? "" : s < 60 ? `+${s.toFixed(1)} s` : `+${durSplit(s)} · ${s.toFixed(1)} s`;
+const stamp = t => new Date(t * 1000).toLocaleString("en-US", {month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit"});
+function amps(v) { const a = Math.abs(v); return a >= 1e-6 ? `${sig3(v * 1e6)} µA` : a >= 1e-9 ? `${sig3(v * 1e9)} nA` : `${sig3(v * 1e12)} pA`; }
+const bytes = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`;
+const rad = v => Math.abs(v) < 1e-9 ? "0 rad (0°)" : `${v.toFixed(4)} rad (${(v * 180 / Math.PI).toFixed(2)}°)`;
+const pxNote = s => String(s).replace(/pixel_m=(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)(?![\w.+-])/, (_, v) => `pixel ${fmtNum("pxsize", +v)}`);
+
+function unitKind(key, ctx = {}) {
+  const k = String(key).toLowerCase();
+  if (k === "value" && (ctx.parent === "answer" || /\.selected$/.test(ctx.name ?? ""))) {
+    const t = String(ctx.task || "").replace(/^try-hunt-/, "");
+    return t === "cone-angle" ? "rad" : t === "particle-size" || t.startsWith("patch-") ? "len" : null;
+  }
+  if (k === "utc" || k === "started") return "utc";
+  if (/^(elapsed|time_used|wall_used|sim_used|seconds|frametime|t|t_ref)$/.test(k) || /_s$/.test(k)) return "dur";
+  if (k === "dwell") return "us";
+  if (/^(focus|wd|wdmin|focus_opt|focus0|focus_chosen)$/.test(k) || (k === "selected" && ctx.axis === "focus")) return "mm";
+  if (k === "step_f" || (k === "step" && ctx.axis === "focus")) return "len";
+  if (k === "pixel" || k === "pixel_m") return "pxsize";
+  if (k === "px_um") return "pxsize_um";
+  if (/(^|_)xy$|_range_m$|^(x|y|x_m|y_m|x_center|stagex|stagey|bsx|bsy|stage_m|stage_box|tile_centers|banks_stage|pads_stage)$|^bank\d+$/.test(k)) return "coord";
+  if (/_m$/.test(k) || k === "hfw") return "len";
+  if (/_nm$/.test(k)) return "nm";
+  if (/_um$/.test(k)) return "um";
+  if (/_rad$/.test(k)) return "rad";
+  if (/(^|_)px$|^(u|v|cx|cy|width|sampled_width|u_box|v_box|target_uv|rep_uv_w|nat_box|cavity_nat_box|roi_rows)$|_(u|v)$/.test(k)) return "px";
+  if (/^mag$|_mag$|^mag_/.test(k)) return "mag";
+  if (k === "hv" || k === "landing") return "kv";
+  if (k === "pres" || k === "pressure") return "pa";
+  if (k === "brightness" || k === "contrast") return "pct";
+  if (k === "transmission" || k === "guntransmission" || k === "progress") return "frac";
+  if (k === "tilt" || k === "rot" || k === "srot") return "rad";
+  if (k === "emission" || k === "probecurrent") return "amp";
+  if (/_tokens$/.test(k)) return "tok";
+  if (k === "actions_used" || k === "writes") return "actions";
+  if (k === "attempts_used" || k === "attempts_left") return "attempts";
+  return null;
+}
+function fmtNum(kind, v) {
+  switch (kind) {
+    case "dur": return dur(v);
+    case "utc": return stamp(v);
+    case "us": return `${(v * 1e6).toFixed(2)} µs`;
+    case "mm": return `${(v * 1e3).toFixed(3)} mm`;
+    case "pxsize": return Math.abs(v) < 1e-6 ? `${sig3(v * 1e9)} nm/px` : `${sig3(v * 1e6)} µm/px`;
+    case "pxsize_um": return `${nice(v)} µm/px`;
+    case "coord": return Math.abs(v) < 0.05 ? coordStr(v) : nice(v);
+    case "len": return Math.abs(v) < 1 ? lenStr(v) : nice(v);
+    case "nm": return `${v.toLocaleString("en-US", {maximumFractionDigits: 2})} nm`;
+    case "um": return `${v.toFixed(2)} µm`;
+    case "rad": return rad(v);
+    case "px": return `${Number.isInteger(v) ? v : v.toFixed(1)} px`;
+    case "mag": return `${int(v)}×`;
+    case "kv": return `${(v / 1000).toFixed(1)} kV`;
+    case "pa": return `${nice(v)} Pa`;
+    case "pct": return `${nice(v)}%`;
+    case "frac": return `${(v * 100).toFixed(1)}%`;
+    case "deg": return `${nice(v)}°`;
+    case "amp": return amps(v);
+    case "tok": return `${int(v)} tok`;
+    case "actions": return `${int(v)} action${v === 1 ? "" : "s"}`;
+    case "attempts": return `${int(v)} attempt${v === 1 ? "" : "s"}`;
+    default: return nice(v);
+  }
+}
+function formatField(key, val, ctx = {}) {
+  if (val == null) return "—";
+  if (typeof val === "boolean") return val ? "yes" : "no";
+  if (typeof val === "string") return val;
+  const kind = unitKind(key, ctx);
+  if (typeof val === "number") return fmtNum(kind, val);
+  if (Array.isArray(val)) {
+    if (!val.length) return "none";
+    if (key === "initial_quality_and_value" && val.every(x => Array.isArray(x) && x.length === 2)) return val.map(([q, x]) => `quality ${nice(q)} at ${ctx.axis === "focus" ? fmtNum("mm", x) : nice(x)}`).join(" · ");
+    if (val.every(x => typeof x === "number" || x == null)) {
+      const parts = val.slice(0, 8).map(x => x == null ? "—" : fmtNum(kind, x));
+      if (val.length > 8) parts.push(`… ${val.length - 8} more`);
+      return val.length === 2 && /(xy|uv|position_px|stage_m|origin)$/i.test(key) ? `(${parts.join(", ")})` : `[${parts.join(", ")}]`;
+    }
+    if (val.every(x => Array.isArray(x))) return val.map(x => formatField(key, x, ctx)).join("  ");
+    if (val.every(x => typeof x === "string")) return val.join(", ");
+    return `${val.length} items`;
+  }
+  return inlineKV(val, {...ctx, parent: key});
+}
+const ACRO = {etd: "ETD", bse: "BSE", snr: "SNR", hv: "HV", wd: "WD", hfw: "HFW", xy: "XY", uv: "UV", id: "ID", asic: "ASIC", mems: "MEMS", inlens: "InLens", ok: "OK", http: "HTTP", roi: "ROI", psf: "PSF", mad: "MAD", iqr: "IQR", utc: "UTC", sft: "SFT", m3: "M3"};
+const ABBR = {cand: "candidate", diam: "diameter", pk: "peak", r: "radius", n: "#", q: "quality", bg: "background", px: "pixel", sc: "stigmator centre"};
+const LABELS = {elapsed: "Elapsed", utc: "Logged at", time_used: "Server time used", wall_used: "Wall-clock time used", sim_used: "Simulated time used", actions_used: "Actions used", attempts_used: "Attempts used", attempts_left: "Attempts left", timing: "Timing mode",
+  u: "Image u", v: "Image v", cx: "Centre u", cy: "Centre v", hv: "Beam voltage", wd: "Working distance", wdMin: "Min. working distance", hfw: "Field width (HFW)", mag: "Magnification", pres: "Chamber pressure", pressure: "Pressure", pixel: "Pixel size", pixel_m: "Pixel size", px_um: "Pixel size",
+  in50_nm: "Inner radius (50%)", out25_nm: "Outer radius (25%)", r_pk_nm: "Peak radius", r_moat_nm: "Moat radius", dr_nm: "Radial taper Δr", alpha_rad: "Cone angle α", alpha_final_rad: "Final cone angle α",
+  prompt_tokens: "Prompt tokens", completion_tokens: "Completion tokens", cached_tokens: "Cached tokens", reasoning_tokens: "Reasoning tokens", latency_s: "Latency", finish_reason: "Finish reason",
+  stageX: "Stage X", stageY: "Stage Y", bsX: "Beam shift X", bsY: "Beam shift Y", stigX: "Stigmator X", stigY: "Stigmator Y", srot: "Scan rotation", rot: "Rotation", tilt: "Tilt", frameTime: "Frame time", t: "Sim clock",
+  gunTransmission: "Gun transmission", probeCurrent: "Probe current", emission: "Emission current", dwell: "Dwell time", res: "Scan resolution", x_range_m: "X range", y_range_m: "Y range", frame_id: "Frame #", scan: "Scan",
+  values: "Requested settings", applied: "Applied settings", response: "Server response", challenge: "Challenge",
+  tries: "Server try", gtX: "Gun tilt X", gtY: "Gun tilt Y", gsX: "Gun shift X", gsY: "Gun shift Y", apX: "Aperture X", apY: "Aperture Y", scX: "Stig. centring X", scY: "Stig. centring Y"};
+const REF_LABELS = {requested_try: "Requested try", attempt: "Server try", server_try_at_close: "Server try at close", allocated_tries: "Allocated tries", frames: "Frames acquired", status: "Server status", score: "Score (points)", reward: "Reward", submitted: "Submitted", correct: "Correct", elapsed: "Run length (local clock)"};
+function label(k) {
+  if (LABELS[k]) return LABELS[k];
+  const words = String(k).replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[_\s]+/).filter(Boolean);
+  if (words.length > 1 && ["m", "nm", "um", "px", "rad", "s"].includes(words.at(-1))) words.pop();
+  const s = words.map(w => ACRO[w] ?? ABBR[w] ?? w).join(" ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+const inlineKV = (obj, ctx = {}, n = 6) => Object.entries(obj || {}).slice(0, n).map(([k, v]) => `${label(k)} ${v && typeof v === "object" && !Array.isArray(v) ? "{…}" : formatField(k, v, ctx)}`).join(" · ");
+const SPECIMEN = new Set(["asic", "metalens", "mems", "particle"]);
+const humanWords = s => s.split("_").map(w => ACRO[w] ?? w).join(" ");
+function humanName(name) {
+  if (!name) return "Decision";
+  const [head, ...rest] = String(name).split(".");
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  if (!rest.length) return cap(humanWords(head));
+  const tail = humanWords(rest.join(" "));
+  return SPECIMEN.has(head) ? `${ACRO[head] ?? cap(head)} · ${cap(tail)}` : cap(`${humanWords(head)} ${tail}`);
+}
+const VERB = /^(rejected|accepted|failed|passed|refused|skipped)$/;
+function humanCode(code) { // "etd_rejected_buried_crossing" -> "ETD rejected · buried crossing"
+  if (typeof code !== "string") return formatField("reason", code);
+  return code.split(/;\s*/).filter(Boolean).map(part => {
+    const m = /^([A-Za-z0-9_]+)(?:([:=])(.*))?$/.exec(part.trim());
+    if (!m) return part.charAt(0).toUpperCase() + part.slice(1);
+    const words = m[1].split("_").map(w => ACRO[w] ?? w);
+    const i = words.findIndex((w, j) => j > 0 && j < words.length - 1 && VERB.test(w));
+    let s = i > 0 ? `${words.slice(0, i + 1).join(" ")} · ${words.slice(i + 1).join(" ")}` : words.join(" ");
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    if (m[2]) s += `: ${m[3].replace(/^(-?\d+(?:\.\d+)?)s$/, "$1 s")}`;
+    return s;
+  }).join(" · ");
+}
+const short = id => id.slice(0, 8);
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
+function jsonHTML(obj) {
+  const s = JSON.stringify(obj, null, 2) ?? "undefined";
+  const re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(s))) {
+    out += esc(s.slice(last, m.index));
+    if (m[1]) out += `<span class="${m[2] ? "j-k" : "j-s"}">${esc(m[1])}</span>${m[2] ? esc(m[2]) : ""}`;
+    else if (m[3]) out += `<span class="j-b">${m[3]}</span>`;
+    else out += `<span class="j-n">${m[4]}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(s.slice(last));
+}
+const pre = obj => { const p = el("pre", {class: "json"}); p.innerHTML = jsonHTML(obj); return p; };
+
+// ---------- data ----------
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  if (!r.ok) { const e = new Error(`${r.status} ${r.statusText}`); e.status = r.status; try { e.body = await r.json(); } catch {} throw e; }
+  return r.json();
+}
+const item = id => S.list.find(t => t.id === id);
+const cur = () => S.details[S.id];
+async function detail(id) {
+  if (!S.details[id]) S.details[id] = await api("/" + encodeURIComponent(id));
+  const d = S.details[id];
+  if (!S.drafts[id]) { const a = d.annotation || {}; S.drafts[id] = {label: a.label ?? null, notes: a.notes ?? "", step: a.step ?? null}; S.revs[id] = a.revision ?? 0; }
+  return d;
+}
+const frameEvents = d => (d.events || []).map((e, i) => ({e, i})).filter(x => x.e.event === "frame" && x.e.preview);
+const overlayEvent = d => (d.events || []).map((e, i) => ({e, i})).reverse().find(x => x.e.event === "proposal" && x.e.preview);
+
+// ---------- saving: one queue per trace id, the body always comes from that id's draft ----------
+function saver(id) { return S.savers[id] ||= {timer: null, inflight: false, again: false}; }
+function schedule(id, delay) {
+  const s = saver(id); clearTimeout(s.timer);
+  s.timer = setTimeout(() => { s.timer = null; save(id); }, delay);
+  setStatus();
+}
+async function save(id) {
+  const s = saver(id); clearTimeout(s.timer); s.timer = null;
+  if (S.conflict[id]) { setStatus(); return; }
+  if (!S.drafts[id]) return;
+  if (s.inflight) { s.again = true; return s.pending; }
+  s.inflight = true; s.again = false; delete S.failed[id]; setStatus();
+  const d = S.drafts[id];
+  const body = {label: d.label, notes: d.notes, step: d.step, revision: S.revs[id]};
+  s.pending = (async () => {
+  try {
+    const ann = await api(`/${encodeURIComponent(id)}/annotation`, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    S.revs[id] = ann.revision;
+    const it = item(id); if (it) it.annotation = ann;
+    if (S.details[id]) S.details[id].annotation = ann;
+  } catch (e) {
+    if (e.status === 409) S.conflict[id] = e.body || true; else S.failed[id] = e.message || "network error";
+  } finally {
+    s.inflight = false;
+    renderProgress(); renderList(); if (id === S.id) { setStatus(); renderConflict(); }
+  }
+  if (s.again && !S.conflict[id] && !S.failed[id]) return save(id);
+  })();
+  return s.pending;
+}
+async function saveNext() {
+  const id=S.id;
+  if (!id || !cur()) return;
+  document.activeElement?.blur();
+  await save(id);
+  if (S.id===id && !S.conflict[id] && !S.failed[id] && !dirty(id)) step(1);
+}
+const dirty = id => { const d = S.drafts[id], a = item(id)?.annotation || {}; return d && (d.label !== (a.label ?? null) || d.notes !== (a.notes ?? "") || d.step !== (a.step ?? null)); };
+function setStatus() {
+  const st = $("#status"), id = S.id; if (!id) return;
+  const s = saver(id); st.className = "";
+  if (S.conflict[id]) { st.textContent = "Not saved: changed elsewhere"; st.className = "err"; }
+  else if (S.failed[id]) { st.textContent = `Save failed (${S.failed[id]}) — ⌘S to retry`; st.className = "err"; }
+  else if (s.inflight || s.timer) { st.textContent = "Saving…"; st.className = "busy"; }
+  else if (dirty(id)) { st.textContent = "Unsaved changes"; st.className = "err"; }
+  else { const r = S.revs[id]; st.textContent = r ? `Saved · rev ${r}` : "Not labeled yet"; st.className = r ? "ok" : ""; }
+}
+function edit(patch, delay = 0) {
+  const id = S.id; if (!id || S.conflict[id]) { if (S.conflict[id]) toast("Resolve the conflict first"); return; }
+  const d = S.drafts[id];
+  (S.undo[id] ||= []).push({...d});
+  Object.assign(d, patch);
+  renderAnnot(); schedule(id, delay);
+}
+function undo() {
+  const id = S.id, st = S.undo[id];
+  if (!st || !st.length || S.conflict[id]) return toast("Nothing to undo");
+  Object.assign(S.drafts[id], st.pop());
+  renderAnnot(); renderTimeline(); schedule(id, 0); toast("Undone");
+}
+function setLabel(l) { edit({label: S.drafts[S.id].label === l ? null : l}); }
+function mark(i) {
+  if (!S.id) return;
+  edit({step: S.drafts[S.id].step === i ? null : i});
+  renderTimeline();
+}
+
+// ---------- navigation ----------
+function applyFilter() {
+  const lab = $("#filter-label").value, fr = $("#filter-frames").checked;
+  S.filtered = S.list.filter(t => {
+    const l = t.annotation?.label ?? null;
+    if (lab === "unlabeled" ? l !== null : lab !== "all" && l !== lab) return false;
+    return !fr || t.frames > 0;
+  });
+  renderList(); renderProgress();
+}
+async function openTrace(id) {
+  if (!id) return;
+  closeOverlays();
+  const prev = S.id;
+  S.reveal = false;
+  if (prev && prev !== id) { const s = saver(prev); if (s.timer) save(prev); } // flush the old trace into its own record
+  $("#side").inert = true;
+  $("#timeline").replaceChildren(); $("#notes").value="";
+  S.id = id; S.frame = 0; S.sel = null; S.open = new Set(); S.rawOpen = new Set(); S.overlay = false; S.editNotes = false; S.ctxOpen = null;
+  history.replaceState(null, "", "#" + id);
+  renderList();
+  renderCtx(null);
+  $("#view").replaceChildren(el("div", {class: "empty"}, "Loading trace…"));
+  try { await detail(id); } catch (e) { if (S.id === id) { renderCtx(null); $("#view").replaceChildren(el("div", {class: "empty"}, `Could not load trace ${short(id)}: ${e.message}`)); } return; }
+  if (S.id !== id) return;
+  if (!taskCard(cur().task) && cur().brief) S.ctxOpen = "brief"; // no task card: the brief is the only context
+  $("#side").inert = false;
+  const fr = frameEvents(cur());
+  S.frame = Math.max(0, fr.length - 1); // land on the last acquired frame
+  render();
+  const i = S.filtered.findIndex(t => t.id === id);
+  const nxt = S.filtered[i + 1]; if (nxt && !S.details[nxt.id]) detail(nxt.id).catch(() => {});
+}
+function step(dir) {
+  const pool = S.filtered.length ? S.filtered : S.list;
+  let i = pool.findIndex(t => t.id === S.id);
+  i = i < 0 ? 0 : Math.min(pool.length - 1, Math.max(0, i + dir));
+  if (pool[i] && pool[i].id !== S.id) openTrace(pool[i].id); else toast(dir > 0 ? "Last trace" : "First trace");
+}
+function jump(q) {
+  q = q.trim().toLowerCase(); if (!q) return;
+  const t = S.list.find(t => t.id.toLowerCase() === q) || S.list.find(t => t.id.toLowerCase().startsWith(q));
+  if (t) { openTrace(t.id); $("#jump").value = ""; $("#jump").blur(); } else toast(`No trace matches “${q}”`);
+}
+
+// ---------- rendering ----------
+function renderProgress() {
+  const n = S.list.length, c = {pass: 0, fail: 0, defer: 0};
+  for (const t of S.list) { const l = t.annotation?.label; if (l in c) c[l]++; }
+  const done = c.pass + c.fail + c.defer;
+  $("#bar").replaceChildren(...["pass", "fail", "defer"].map(k => el("i", {style: `width:${n ? c[k] / n * 100 : 0}%;background:var(--${k})`})));
+  const pos = S.filtered.findIndex(t => t.id === S.id);
+  $("#counts").innerHTML = `<b>${done}</b> labeled · <b>${n - done}</b> unlabeled &nbsp;<span style="color:var(--pass)">${c.pass} pass</span> · <span style="color:var(--fail)">${c.fail} fail</span> · <span style="color:var(--defer)">${c.defer} defer</span> &nbsp;·&nbsp; <span id="pos">${pos >= 0 ? pos + 1 : "–"} of ${S.filtered.length}</span>`;
+}
+function renderList() {
+  const ul = $("#list");
+  if (!S.filtered.length) { ul.replaceChildren(el("li", {class: "empty"}, S.list.length ? "No traces match the filter" : "No traces yet")); return; }
+  ul.replaceChildren(...S.filtered.map(t => {
+    const l = S.conflict[t.id] ? t.annotation?.label : S.drafts[t.id]?.label ?? t.annotation?.label;
+    return el("li", {class: "item" + (t.id === S.id ? " cur" : ""), "data-id": t.id, onclick: () => { openTrace(t.id); $("#listpane").classList.remove("open"); }},
+      el("span", {class: "dot " + (l || ""), title: l || "unlabeled"}),
+      el("span", {class: "id"}, taskTitle(t.task)),
+      el("span", {class: "fr" + (t.frames ? "" : " zero")}, t.frames ? `${t.frames} fr` : "0 fr"),
+      el("span", {class:"traceid"}, short(t.id)),
+      el("span", {class: "meta"}, el("span", {}, when(t.started)), t.attempt != null ? el("span", {}, `try ${t.attempt}`) : null,
+        S.reveal && t.outcome ? el("span", {class: "outcome " + t.outcome}, t.outcome) : null));
+  }));
+  ul.querySelector(".cur")?.scrollIntoView({block: "nearest"});
+}
+function stageImage(d) {
+  const fr = frameEvents(d), ov = S.reveal && S.overlay ? overlayEvent(d) : null;
+  const box = el("div", {class: "stage", id: "stage"});
+  if (!fr.length && !ov) {
+    const stop = (d.events || []).find(e => e.event === "stopped"), closed = (d.events || []).find(e => e.event === "closed");
+    const logged = (d.events || []).some(e => e.event === "frame");
+    box.append(el("div", {class: "outage", id: "outage"},
+      el("h2", {}, logged ? "Frames were logged, but no image is available" : "No frames acquired in this run"),
+      el("p", {}, logged ? "The image files are missing or the server could not serve them." : "The agent never received an image — usually a microscope or connection outage, not a vision mistake."),
+      stop ? el("p", {class: "mono"}, `stopped: ${[stop.error, stop.code, stop.status, stop.reason].filter(x => x != null).join(" · ")}`) : null,
+      closed ? el("p", {class: "mono"}, `closed: ${closed.status ?? "?"}`) : null,
+      el("p", {}, `${(d.events || []).length} events in the timeline →`)));
+    return box;
+  }
+  const x = ov || fr[Math.min(S.frame, fr.length - 1)];
+  const src = safeUrl(x.e.preview), raw = safeUrl(x.e.raw) || src;
+  const img = el("img", {id: "frame", src, alt: `frame ${x.e.image || ""}`, onclick: () => zoom(src, raw)});
+  img.addEventListener("error", () => box.replaceChildren(el("div", {class: "outage"}, el("h2", {}, "Image failed to load"), el("p", {class: "mono"}, src || "no url"))));
+  box.append(img,
+    el("div", {class: "hud"}, ov ? el("span", {class: "ov"}, "agent answer overlay") : el("span", {}, `frame ${S.frame + 1}/${fr.length}`), el("span", {title: `${x.e.elapsed} s elapsed`}, `step #${x.i} · ${since(x.e.elapsed)}`)),
+    el("div", {class: "tools"}, raw ? el("a", {href: raw, target: "_blank", rel: "noopener", id: "rawlink"}, "raw ↗") : null));
+  return box;
+}
+function metaGrid(e) {
+  const c = e.controls || {}, r = e.readouts || {}, st = r.stage || {}, run = e.run || {};
+  const pos = v => typeof v === "number" && v > 0 ? v : null; // Harbor frames log 0 for unknown mag / HV
+  const f = (k, v) => v == null ? "—" : formatField(k, v);
+  const notePx = /pixel_m=(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)(?![\w.+-])/.exec(e.note || "");
+  const cells = [
+    ["Elapsed", since(e.elapsed) || "—"], ["Magnification", f("mag", pos(c.mag ?? r.mag))], ["Beam voltage", f("hv", pos(c.hv ?? r.hv))], ["Field width", f("hfw", r.hfw)],
+    ["Pixel size", f("pixel", r.pixel ?? (notePx ? +notePx[1] : null))], ["Focus", f("focus", c.focus ?? r.focus)], ["Working distance", f("wd", c.wd ?? st.wd)],
+    ["Stage X", f("stageX", st.x ?? c.stageX)], ["Stage Y", f("stageY", st.y ?? c.stageY)],
+    ["Tilt / Rotation", c.tilt != null ? `${f("tilt", c.tilt)} / ${f("rot", c.rot)}` : "—"], ["Stigmator X / Y", c.stigX != null ? `${nice(c.stigX)} / ${nice(c.stigY)}` : "—"],
+    ["Spot", c.spot ?? r.spot ?? "—"], ["Dwell time", f("dwell", c.dwell ?? r.dwell)], ["Detector", c.detector ?? r.detector ?? "—"], ["Scan resolution", c.res ?? "—"],
+    ["Brightness / Contrast", c.brightness != null ? `${f("brightness", c.brightness)} / ${f("contrast", c.contrast)}` : "—"], ["Frame time", f("frameTime", r.frameTime)],
+  ];
+  if (run.time_used != null) cells.push(["Server time used", dur(run.time_used)]);
+  if (run.actions_used != null) cells.push(["Actions used", f("actions_used", run.actions_used)]);
+  return el("dl", {class: "meta-grid", id: "meta"}, cells.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v)))));
+}
+// Task context band. Blind by construction: reads only d.id, d.task, d.brief and the opening event,
+// so it renders the same before and after Reveal and never hints at the outcome.
+const cleanBrief = s => typeof s === "string" ? s.replace(/^\s*\[[^\]\n]*Harbor job[^\]\n]*\]\s*(?:\n+|$)/i, "") : "";
+const grabLimit = (brief, re, dflt) => +(re.exec(brief || "")?.[1] ?? dflt);
+function runLimits(brief, e0, harbor) {
+  const num = v => typeof v === "number" && Number.isFinite(v);
+  if (e0.budget) {
+    const b = e0.budget, out = [];
+    if (num(b.time)) out.push(`≤ ${int(b.time)} s server time`);
+    if (num(b.actions)) out.push(`≤ ${int(b.actions)} actions`);
+    if (num(b.attempts)) out.push(b.attempts === 1 ? "1 answer" : `first of ${int(b.attempts)} answers is judged`);
+    return out;
+  }
+  if (!harbor) return [];
+  const t = grabLimit(brief, /\*\*(\d+)\s+seconds\*\*\s+official server time/i, 600);
+  const a = grabLimit(brief, /at most \*\*(\d+)\s+writes\*\*/i, 150);
+  const n = grabLimit(brief, /\*\*(\d+)\s+submission only\*\*/i, 1);
+  return [`≤ ${int(t)} s server time`, `≤ ${int(a)} writes`, n === 1 ? "1 answer" : `${n} answers`, "0 touch alarms"];
+}
+function ctxRules(brief, e0, harbor, practice) {
+  const locked = Array.isArray(e0.locked) && e0.locked.length ? el("span", {class: "chips"}, e0.locked.map(x => el("span", {class: "vchip"}, String(x))))
+    : harbor ? "autoFocus, autoStig, autoSource, autoLens, autoCB and the other auto buttons" : "Automatic alignment buttons";
+  const wall = grabLimit(brief, /\*\*(\d+)\s+seconds\*\*\s+total Harbor wall clock/i, 1200);
+  const turns = grabLimit(brief, /\*\*(\d+)\s+agent turns\*\*/i, 60);
+  const rows = [
+    ["Start state", "Stage off centre, tilted and rotated; column misaligned; image out of focus."],
+    ["Locked", locked],
+    harbor ? ["Harbor rules", `${int(wall)} s wall clock and ${int(turns)} agent turns; a fresh frame is required after the last control change; beam must be on; no touch alarm.`] : null,
+    practice ? ["Practice note", "Touch alarms are logged but carry no practice penalty."] : null,
+    ["Server verdict words", [el("code", {}, "not at the target"), " · ", el("code", {}, "target not sharp"), " · ", el("code", {}, "value out of tolerance")]],
+    ["Outages", "Server busy or gateway outages are not agent mistakes — use Defer."],
+    ["Common traps", "Reading panel values before a fresh frame; waiting with the beam on (charging drift); moving working distance away from about 10 mm; measuring on the stretched preview; answering too late (Harbor time includes model thinking)."],
+  ].filter(Boolean);
+  return el("div", {class: "ctx-panel", id: "ctx-rules"}, el("dl", {class: "kv"}, rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])));
+}
+function renderCtx(d) {
+  const box = $("#ctx");
+  if (!d) { S.ctxKey = null; box.classList.remove("compact"); box.replaceChildren(); return; }
+  const key = `${d.id}|${S.ctxFull}|${S.ctxOpen}`;
+  if (S.ctxKey === key) return;
+  S.ctxKey = key;
+  const focused = box.contains(document.activeElement) ? document.activeElement.id : null;
+  const e0 = d.events?.[0] || {}, card = taskCard(d.task), brief = cleanBrief(d.brief), full = S.ctxFull;
+  const harbor = Boolean((e0.harbor_job || e0.model) && !e0.budget), practice = !harbor && Boolean(e0.budget || e0.challenge);
+  const kind = card?.kind ?? e0.challenge?.answer, limits = runLimits(brief, e0, harbor);
+  let goal = card?.goal, pass = card ? `first answer ${card.tol}` : null;
+  if (!card) {
+    const t = brief.trim();
+    goal = /\*\*Goal:\*\*\s*(.+)/.exec(brief)?.[1]?.trim() || (t ? (t.length > 240 ? t.slice(0, 240).trimEnd() + "…" : t) : "See the original brief for this task.");
+    pass = /\*\*Acceptance criteria:\*\*\s*(.+)/.exec(brief)?.[1]?.trim() || null;
+  }
+  const goalEl = el("p", {id: "ctx-goal"}, goal);
+  const passEl = pass || kind === "locate" ? el("div", {id: "ctx-pass"}, el("span", {class: "eyebrow"}, "Pass when"), pass ? el("span", {class: "pill good"}, pass) : null,
+    kind === "locate" ? el("span", {class: "pill"}, "target in view, sharp, ≥ 15 px across") : null) : null;
+  const panelBtn = (which, text) => { const open = S.ctxOpen === which;
+    return el("button", {class: "linkbtn", id: `ctx-${which}-btn`, "aria-expanded": String(open), "aria-controls": `ctx-${which}`, onclick: () => setCtxPanel(open ? null : which)}, `${text} ${open ? "▾" : "▸"}`); };
+  const specimen = card?.specimen ?? SPECIMENS[e0.challenge?.specimen];
+  const head = el("div", {class: "ctx-head"},
+    el("h2", {id: "ctx-title", title: d.task}, taskTitle(d.task)),
+    specimen ? el("span", {class: "chip"}, specimen) : null,
+    kind === "locate" || kind === "measure" ? el("span", {class: "chip"}, kind === "locate" ? "Locate X/Y" : "Measure a value") : null,
+    harbor || practice ? el("span", {class: "chip", id: "ctx-lane"}, harbor ? "Harbor · one shot" : "Practice · CPU controller") : null,
+    el("span", {class: "spacer"}),
+    panelBtn("rules", "Run rules"),
+    brief ? panelBtn("brief", `Original brief · ${harbor ? "agent prompt" : "server brief"} · ${int(brief.length)} chars`) : null,
+    el("button", {class: "linkbtn", id: "ctx-toggle", "aria-pressed": String(!full), onclick: toggleCtx}, full ? "Hide checks " : "Show checks ", el("kbd", {}, "G")));
+  let body;
+  if (!full) body = el("div", {class: "ctx-compact-row"}, goalEl, passEl);
+  else if (card) body = el("div", {class: "ctx-grid"},
+    el("div", {}, el("div", {class: "eyebrow"}, "Goal"), goalEl, passEl),
+    el("div", {id: "ctx-look"}, el("div", {class: "eyebrow"}, "Look for"), el("ul", {}, card.look.map(x => el("li", {}, x))),
+      el("p", {class: "not"}, el("b", {}, "Not the target: "), card.not)),
+    el("div", {id: "ctx-watch"}, el("div", {class: "eyebrow"}, "Where runs go wrong · check frames and timeline"), el("ul", {}, card.watch.map(x => el("li", {}, x)))));
+  else body = el("div", {class: "ctx-grid ctx-solo"}, el("div", {}, el("div", {class: "eyebrow"}, "Goal"), goalEl, passEl,
+    el("p", {class: "not"}, "No task card for this task — read the original brief")));
+  const proj = el("div", {class: "proj", id: "ctx-project"},
+    el("span", {class: "proj-seg"}, el("b", {}, "Project"), full
+      ? "An agent drives a misaligned SEM by hand (auto-align is locked) and must find or measure one defect with its first answer."
+      : "Drive a misaligned SEM by hand (auto-align locked) to find or measure one defect on the first answer."),
+    limits.length ? el("span", {class: "proj-seg"}, el("b", {}, "Run limits"), limits.map(c => el("span", {class: "tchip"}, c))) : null,
+    full ? el("span", {class: "proj-seg"}, el("b", {}, "You"), "Confirm it found the real target, sharp and in frame, then mark the first step that went wrong", el("kbd", {}, "M")) : null);
+  const panel = S.ctxOpen === "rules" ? ctxRules(brief, e0, harbor, practice)
+    : S.ctxOpen === "brief" && brief ? el("div", {class: "ctx-panel", id: "ctx-brief"}, el("div", {class: "brief", text: brief})) : null;
+  box.classList.toggle("compact", !full);
+  box.replaceChildren(...[proj, head, body, panel].filter(Boolean));
+  if (focused) document.getElementById(focused)?.focus();
+}
+function setCtxPanel(which) { S.ctxOpen = which; renderCtx(cur()); fitStage(); }
+function toggleCtx() {
+  S.ctxFull = !S.ctxFull;
+  try { localStorage.setItem("agentsem.ctxFull", S.ctxFull ? "1" : "0"); } catch {}
+  renderCtx(cur()); fitStage();
+}
+// Size the image so it ends above the fold, whatever the task band above it takes.
+function fitStage() {
+  const s = $("#stage"), v = $("#view");
+  if (!s || !v) return;
+  v.style.setProperty("--fold", Math.round(s.getBoundingClientRect().top + v.scrollTop + 16) + "px");
+}
+function render() {
+  const d = cur(); if (!d) return;
+  const fr = frameEvents(d), lf = safeUrl(d.langfuse), ov = overlayEvent(d);
+  const strip = fr.length > 1 ? el("div", {class: "strip", id: "strip"}, fr.map((x, k) => el("button", {class: "thumb" + (k === S.frame && !S.overlay ? " cur" : ""), title: `frame ${k + 1} · step #${x.i}`, onclick: () => showFrame(k, true)},
+    el("img", {src: safeUrl(x.e.preview), alt: "", loading: "lazy"}), el("span", {}, k + 1)))) : null;
+  const shown = S.overlay ? fr.at(-1) : fr[Math.min(S.frame, fr.length - 1)];
+  const stop = d.events.findIndex(e => ["stopped","verdict","interrupted","cleanup_failed"].includes(e.event));
+  renderCtx(d);
+  $("#view").replaceChildren(...[
+    el("div", {class: "titlebar"},
+      el("h1", {title: "Copy full id", onclick: () => navigator.clipboard?.writeText(d.id).then(() => toast("Id copied"))}, d.id),
+      d.attempt != null ? el("span", {class: "chip"}, `try ${d.attempt}`) : null,
+      d.events[0]?.model ? el("span", {class: "pill model"}, d.events[0].model) : null,
+      el("span", {class: "chip"}, when(d.started)), el("span", {class: "chip"}, `${d.frames} frames · ${(d.events || []).length} events`),
+      d.events.length ? el("span", {class: "chip", title: `Run length on the local clock: ${d.events.at(-1).elapsed} s`}, `run ${since(d.events.at(-1).elapsed).slice(1)}`) : null,
+      el("span", {class: "spacer"}),
+      el("button", {class: "btn" + (S.reveal ? " on" : ""), id: "reveal", onclick: toggleReveal}, S.reveal ? "Hide answer" : "Reveal answer", el("kbd", {}, "R")),
+      S.reveal && ov ? el("button", {class: "btn" + (S.overlay ? " on" : ""), id: "overlay", onclick: toggleOverlay}, "Overlay", el("kbd", {}, "O")) : null,
+      el("a", {class: "btn", id: "langfuse", href: lf || undefined, target: "_blank", rel: "noopener", "aria-disabled": lf ? "false" : "true", title: lf ? "Open this trace in Langfuse" : "No Langfuse trace recorded"}, lf ? "Langfuse ↗" : "No Langfuse")),
+    S.reveal ? el("div",{class:"outcome-line"},
+      el("strong",{}, d.outcome), el("span",{title: d.summary.reason || ""}, d.summary.reason ? humanCode(d.summary.reason) : ""),
+      stop >= 0 ? el("button",{class:"linkbtn",onclick:()=>inspectStep(stop)}, "Jump to result #"+stop) : null) : null,
+    stageImage(d), strip, shown ? metaGrid(shown.e) : null,
+    S.reveal ? reference(d) : null].filter(Boolean));
+  renderAnnot(); renderTimeline(); renderProgress(); setStatus(); renderConflict();
+  fitStage();
+}
+function reference(d) {
+  const ctx = {task: d.task}, evs = d.events || [];
+  const sm = d.summary || {}, v = evs.find(e => e.event === "verdict"), p = overlayEvent(d)?.e || evs.find(e => e.event === "proposal");
+  const sub = [...evs].reverse().find(e => e.event === "submit");
+  const answer = p?.answer ?? sub?.answer;
+  const rows = [["Outcome", sm.outcome ?? d.outcome]];
+  if (v) rows.push(["Verdict", `${v.correct ? "Correct" : "Wrong"}${v.reason ? " — " + humanCode(v.reason) : ""}`], ["Score (points)", v.score == null ? null : nice(v.score)]);
+  if (answer) rows.push(["Agent answer", inlineKV(answer, {...ctx, parent: "answer"})]);
+  if (p && p.u != null) rows.push(["Target in image", `u ${formatField("u", p.u)} · v ${formatField("v", p.v)} · width ${formatField("width", p.width)}`]);
+  if (p && p.quality != null) rows.push(["Image quality (sharpness score)", typeof p.quality === "object" ? inlineKV(p.quality, ctx) : nice(p.quality)]);
+  const skip = new Set(["outcome", "task", "trace_id", "last_counters", ...(v ? ["score", "reason", "correct"] : [])]);
+  for (const [k, val] of Object.entries(sm)) {
+    if (skip.has(k) || val == null || typeof val === "object" && !Array.isArray(val)) continue;
+    rows.push([REF_LABELS[k] ?? label(k), k === "reason" ? humanCode(val) : formatField(k, val, ctx)]);
+  }
+  for (const [k, val] of Object.entries(sm.last_counters || {})) rows.push([label(k), formatField(k, val, ctx)]);
+  return el("section", {class: "ref", id: "ref"}, el("h3", {}, "Agent answer and outcome"),
+    el("dl", {class: "kv"}, rows.filter(r => r[1] != null && r[1] !== "").flatMap(([k, val]) => [el("dt", {}, k), el("dd", {class: k === "Outcome" ? "outcome " + val : ""}, String(val))])),
+    sm.last_counters ? el("details", {class: "card", style: "margin-top:10px"}, el("summary", {}, "Full replay summary (raw JSON)"), el("div", {class: "body"}, pre(sm))) : null);
+}
+function showFrame(k, sync) {
+  const d = cur(), fr = frameEvents(d); if (!fr.length) return;
+  S.frame = (k + fr.length) % fr.length; S.overlay = false;
+  if (sync) { S.sel = fr[S.frame].i; }
+  render();
+  if (sync) document.querySelector(`.ev[data-i="${S.sel}"]`)?.scrollIntoView({block: "nearest"});
+}
+function inspectStep(i) {
+  const source=cur().events[i];
+  const frames=frameEvents(cur());
+  const scan=source.input?.frame_id ?? source.input?.scan;
+  let k=scan == null ? -1 : frames.findLastIndex(x=>x.i<=i && x.e.readouts?.scan?.frame===scan);
+  if(k<0) k=frames.findLastIndex(x=>x.i<=i);
+  if(k>=0){S.frame=k;S.overlay=false;}
+  S.sel=i; S.open.add(i); render();
+  document.querySelector('.ev[data-i="'+i+'"]')?.scrollIntoView({block:"nearest"});
+}
+function renderAnnot() {
+  const d = S.drafts[S.id] || {};
+  for (const l of ["pass", "fail", "defer"]) $("#btn-" + l).setAttribute("aria-pressed", String(d.label === l));
+  if (document.activeElement !== $("#notes")) $("#notes").value = d.notes ?? "";
+  renderNotes(d.notes ?? "");
+  const line = $("#stepline"), ev = cur()?.events?.[d.step];
+  if (d.step != null) line.replaceChildren(el("span", {class: "flag"}, `⚑ First problem: step #${d.step}`), el("span", {class: "dim"}, ev ? `${ev.event}${ev.stage ? " · " + ev.stage : ""}` : ""),
+    el("button", {class: "linkbtn", onclick: () => inspectStep(d.step)}, "show"),
+    el("button", {class: "linkbtn", id: "clearstep", onclick: () => mark(d.step)}, "clear"));
+  else line.replaceChildren(el("span", {class: "dim"}, "No problem step marked — select a timeline step, press "), el("kbd", {}, "M"));
+}
+// Notes with "[Reviewer]" section headers read as cards; plain or empty notes stay a textarea.
+function parseNotes(text) {
+  const secs = []; let sec = null;
+  for (const line of String(text).split("\n")) {
+    const m = /^\s*\[([^\]\n]{2,240})\]\s*(.*)$/.exec(line);
+    if (m) { sec = {head: m[1], body: m[2] ? [m[2]] : []}; secs.push(sec); }
+    else { if (!sec) { sec = {head: null, body: []}; secs.push(sec); } sec.body.push(line); }
+  }
+  if (!secs.some(s => s.head)) return null;
+  return secs.map(s => ({head: s.head, body: s.body.join("\n").trim()})).filter(s => s.head || s.body);
+}
+const richText = t => String(t).split(/\n{2,}/).filter(x => x.trim()).map(par => el("p", {}, par.split(/(`[^`\n]+`)/).map(s => /^`[^`\n]+`$/.test(s) ? el("code", {}, s.slice(1, -1)) : s)));
+function noteCard(s) {
+  const head = s.head || "";
+  const kind = /gemini|neon/i.test(head) ? "neon" : /astra|gpt/i.test(head) ? "astra" : /consensus|delta/i.test(head) ? "consensus" : /verified|win/i.test(head) ? "win" : "";
+  const [title, ...meta] = head.split(/\s+[—–]\s+/);
+  const tags = meta.join(" — ").split("|").map(x => x.trim()).filter(Boolean);
+  return el("div", {class: "ncard " + kind},
+    head ? el("div", {class: "nh"}, el("b", {}, title), tags.map(t => {
+      const m = /step #(\d+)/.exec(t), n = m ? +m[1] : null;
+      return n != null && n < (cur()?.events?.length ?? 0) ? el("button", {class: "tag", title: "Show this step", onclick: () => inspectStep(n)}, t) : el("span", {class: "tag"}, t);
+    })) : null,
+    richText(s.body));
+}
+function renderNotes(text) {
+  const parsed = parseNotes(text), ta = $("#notes"), view = $("#notes-rendered"), btn = $("#notes-edit");
+  const editing = !parsed || S.editNotes || document.activeElement === ta;
+  ta.classList.toggle("hidden", !editing);
+  view.classList.toggle("hidden", editing);
+  btn.classList.toggle("hidden", !parsed);
+  btn.replaceChildren(...(editing ? ["Done editing"] : [`Edit notes`, " ", el("kbd", {}, "N")]));
+  const key = S.id + "\u0000" + text;
+  if (!editing && S.notesKey !== key) { S.notesKey = key; view.replaceChildren(...parsed.map(noteCard)); view.scrollTop = 0; }
+  if (editing) S.notesKey = null;
+}
+function editNotes(on) {
+  S.editNotes = on; renderNotes(S.drafts[S.id]?.notes ?? "");
+  if (on) $("#notes").focus();
+  else { $("#notes").blur(); if (S.id && saver(S.id).timer) save(S.id); renderNotes(S.drafts[S.id]?.notes ?? ""); }
+}
+function renderConflict() {
+  const box = $("#conflict"), c = S.conflict[S.id];
+  box.classList.toggle("hidden", !c);
+  if (!c) return;
+  box.replaceChildren(el("b", {}, "Someone else saved this trace first. "), "Your edits were not written and nothing was overwritten.",
+    el("button", {class: "btn", id: "reloadtrace", onclick: reloadTrace}, "Load latest (drops my edit)"),
+    el("button", {class: "btn", onclick: () => navigator.clipboard?.writeText(S.drafts[S.id].notes).then(() => toast("Your notes copied"))}, "Copy my notes"));
+}
+async function reloadTrace() {
+  const id = S.id;
+  delete S.conflict[id]; delete S.failed[id]; delete S.drafts[id]; delete S.details[id]; S.undo[id] = [];
+  try { const fresh = await api("/" + encodeURIComponent(id)); S.details[id] = fresh; const it = item(id); if (it) it.annotation = fresh.annotation; } catch (e) { toast("Reload failed: " + e.message); }
+  await openTrace(id);
+}
+// ---------- event summaries (one line) and inspector cards ----------
+const firstLine = s => String(s ?? "").split("\n").find(x => x.trim())?.trim() ?? "";
+const basename = p => String(p ?? "").split("/").pop();
+const STATUS = {accepted: ["Accepted", "Rejected"], verified: ["Verified", "Not verified"], resolved: ["Resolved", "Unresolved"], found: ["Found", "Not found"], selected: ["Selected", "Not selected"], ok: ["OK", "Failed"]};
+function statusOf(out) {
+  if (!out || typeof out !== "object") return null;
+  for (const k of Object.keys(STATUS)) if (typeof out[k] === "boolean") return {ok: out[k], text: STATUS[k][out[k] ? 0 : 1]};
+  return null;
+}
+function eventStatus(e) {
+  switch (e.event) {
+    case "decision": return statusOf(e.output);
+    case "verdict": return {ok: !!e.correct, text: e.correct ? "Correct" : "Wrong"};
+    case "stopped": return {ok: false, text: e.error || "Stopped"};
+    case "closed": case "detached": return e.status == null ? null : {ok: /^(correct|passed|done)$/.test(e.status) ? true : /fail|abandon|budget|error/.test(e.status) ? false : null, text: e.status};
+    case "applied": { const n = Object.keys(e.response?.errors || {}).length; return n ? {ok: false, text: `${n} refused`} : {ok: true, text: "Applied"}; }
+    case "check": return e.alarms == null ? null : e.alarms ? {ok: false, text: `${e.alarms} alarm${e.alarms === 1 ? "" : "s"}`} : {ok: true, text: "No alarms"};
+    default: return null;
+  }
+}
+function parseBash(out) {
+  const m = /^exit_code=(-?\d+)\n?([\s\S]*)$/.exec(out ?? "");
+  if (!m) return {code: null, stdout: out ?? "", stderr: ""};
+  let body = m[2].replace(/^stdout:\n/, ""), stderr = "";
+  const at = body.lastIndexOf("\n\nstderr:\n");
+  if (at >= 0) { stderr = body.slice(at + 10); body = body.slice(0, at); }
+  else if (body.startsWith("stderr:\n")) { stderr = body.slice(8); body = ""; }
+  return {code: +m[1], stdout: body.replace(/\s+$/, ""), stderr: stderr.replace(/^\s+|\s+$/g, "")};
+}
+const exitText = c => c === 0 ? "exit 0" : c === 124 ? "exit 124 (timeout)" : `exit ${c}`;
+function summary(e, ctx = {}) {
+  const c = e.controls || {}, r = e.readouts || {};
+  switch (e.event) {
+    case "decision": {
+      const out = e.output, st = statusOf(out), head = humanName(e.name);
+      if (st) return `${head} → ${st.text}${out.reason ? " · " + humanCode(out.reason) : ""}`;
+      const tail = out && typeof out === "object" ? (out.reason ? humanCode(out.reason) : inlineKV(out, {...ctx, name: e.name}, 3)) : out != null ? formatField("output", out, ctx) : "";
+      return tail ? `${head} → ${tail}` : head;
+    }
+    case "agent_turn": {
+      const calls = e.calls || [];
+      const bits = calls.slice(0, 2).map(x => x.tool === "run_bash" ? `$ ${firstLine(x.command)}${(p => p.code ? ` [${exitText(p.code)}]` : "")(parseBash(x.output))}` : x.tool === "view_image" ? `viewed ${basename(x.path)}` : x.tool);
+      if (calls.length > 2) bits.push(`+${calls.length - 2} more`);
+      if (e.message) bits.unshift(`“${firstLine(e.message)}”`);
+      return bits.join(" · ") || "no tool calls";
+    }
+    case "set": return inlineKV(e.values, ctx, 5);
+    case "applied": return `${Object.keys(e.applied || {}).length} settings applied${e.readouts?.mag ? " · " + formatField("mag", e.readouts.mag) : ""}`;
+    case "wait": return `Wait ${dur(e.seconds)}`;
+    case "frame": return e.path ? `${e.image ?? ""} · viewed ${basename(e.path)}${e.run?.time_used != null ? " · server time " + dur(e.run.time_used) : ""}`
+      : [e.image, (c.mag ?? r.mag) ? formatField("mag", c.mag ?? r.mag) : null, c.detector ?? r.detector, r.hfw ? "HFW " + formatField("hfw", r.hfw) : null].filter(Boolean).join(" · ");
+    case "acquired": return `Scan frame ${r.scan?.frame ?? "?"}${r.mag ? " · " + formatField("mag", r.mag) : ""} · sim clock ${dur(r.t)}`;
+    case "ticked": return `Sim clock ${dur(r.t)}${r.scan?.frame != null ? " · scan frame " + r.scan.frame : ""}`;
+    case "alignment": return e.swing ?? inlineKV(e, ctx);
+    case "request": return `${e.action ?? ""}${e.previous_try != null ? " · previous try " + e.previous_try : ""}`;
+    case "opened": return `Server try ${e.tries ?? "?"}${e.model ? " · " + e.model : ""}`;
+    case "opening": return `${taskTitle(e.task ?? "")}${e.attempt != null ? " · try " + e.attempt : ""}${e.model ? " · " + e.model : ""}`;
+    case "initial": return `${formatField("mag", c.mag)} · focus ${formatField("focus", c.focus)} · stage ${formatField("stage_xy", [c.stageX, c.stageY])}`;
+    case "stopped": return [e.error, e.code, e.status, e.reason != null ? humanCode(e.reason) : null].filter(x => x != null).join(" · ");
+    case "closed": case "detached": return [`Status ${e.status ?? "?"}`, e.tries != null ? `try ${e.tries}` : null, e.attempts_left != null ? `${formatField("attempts_left", e.attempts_left)} left` : null, e.run?.time_used != null ? `server time ${dur(e.run.time_used)}` : null].filter(Boolean).join(" · ");
+    case "proposal": return `u ${formatField("u", e.u)} · v ${formatField("v", e.v)} · width ${formatField("width", e.width)} · ${inlineKV(e.answer, {...ctx, parent: "answer"})}`;
+    case "submit": return inlineKV(e.answer, {...ctx, parent: "answer"});
+    case "verdict": return `${e.correct ? "Correct" : "Wrong"}${e.reason ? " · " + humanCode(e.reason) : ""}${e.score != null ? " · score " + nice(e.score) : ""}`;
+    case "check": return `${e.alarms ? e.alarms + " alarms" : "No alarms"}${r.mag ? " · " + formatField("mag", r.mag) : ""}`;
+    default: { const {event, elapsed, utc, stage, preview, raw, readouts, controls, ...rest} = e; return inlineKV(rest, ctx); }
+  }
+}
+const pill = st => st ? el("span", {class: "pill " + (st.ok === true ? "good" : st.ok === false ? "bad" : "")}, st.text) : null;
+const timeChip = s => typeof s === "number" ? el("span", {class: "tchip", title: `${s} s elapsed since the run started`}, turnTime(s)) : null;
+const cardHead = (title, st, elapsed, ...extra) => el("div", {class: "evhead"}, el("span", {class: "evtitle"}, title), pill(st), ...extra, el("span", {class: "spacer"}), timeChip(elapsed));
+function reasonBanner(r, bad) {
+  const text = humanCode(r);
+  return el("div", {class: "reason" + (bad ? " bad" : "")}, el("span", {class: "rlabel"}, "Reason"), el("span", {class: "rtext"}, text),
+    typeof r === "string" && text !== r ? el("code", {}, r) : null);
+}
+function valueNode(k, v, ctx) {
+  if (typeof v === "boolean") return el("span", {class: "bool " + (v ? "yes" : "no")}, v ? "yes" : "no");
+  if (v == null) return el("span", {class: "dim"}, "—");
+  if (typeof v === "string") return v.includes("\n") || v.length > 140 ? el("div", {class: "longtext"}, v) : el("span", {}, v);
+  if (Array.isArray(v)) {
+    if (v.length && v.every(x => x && typeof x === "object" && !Array.isArray(x))) return objTable(v, ctx);
+    if (v.length > 1 && v.every(x => Array.isArray(x)) && k !== "initial_quality_and_value") return el("div", {class: "chips"}, v.slice(0, 12).map(x => el("span", {class: "vchip"}, formatField(k, x, ctx))), v.length > 12 ? el("span", {class: "dim"}, `+${v.length - 12} more`) : null);
+    return el("span", {}, formatField(k, v, ctx));
+  }
+  if (typeof v === "object") return kvTable(v, {...ctx, parent: k}, true);
+  const s = formatField(k, v, ctx);
+  return el("span", {title: s !== String(v) ? `raw value: ${v}` : null}, s);
+}
+function kvTable(obj, ctx = {}, nested = false) {
+  const rows = Object.entries(obj || {});
+  if (!rows.length) return el("span", {class: "dim"}, "none");
+  return el("table", {class: "kvt" + (nested ? " nested" : "")}, el("tbody", {}, rows.map(([k, v]) => el("tr", {}, el("th", {title: k}, label(k)), el("td", {}, valueNode(k, v, ctx))))));
+}
+function objTable(list, ctx) {
+  const cols = [...new Set(list.slice(0, 20).flatMap(o => Object.keys(o)))], shown = list.slice(0, 15);
+  const cell = (c, v) => v && typeof v === "object" && !Array.isArray(v) ? inlineKV(v, {...ctx, parent: c}, 12) : formatField(c, v, ctx);
+  return el("div", {},
+    el("div", {class: "tblwrap"}, el("table", {class: "sub"},
+      el("thead", {}, el("tr", {}, cols.map(c => el("th", {title: c}, label(c))))),
+      el("tbody", {}, shown.map(o => el("tr", {}, cols.map(c => el("td", {}, cell(c, o[c])))))))),
+    list.length > 15 ? el("div", {class: "evmeta"}, `+${list.length - 15} more rows in the raw JSON`) : null);
+}
+function section(title, val, ctx) {
+  if (val == null) return null;
+  return el("div", {class: "sect"}, title ? el("h5", {}, title) : null, val && typeof val === "object" && !Array.isArray(val) ? kvTable(val, ctx) : valueNode("value", val, ctx));
+}
+function bigSection(title, obj, ctx, open) {
+  const n = Object.keys(obj || {}).length;
+  return el("details", {class: "subsec", open: open || null}, el("summary", {}, `${title} · ${n} values`), kvTable(obj, ctx));
+}
+const READ_KEYS = ["t", "mag", "hv", "landing", "hfw", "pixel", "focus", "detector", "spot", "dwell", "frameTime", "probeCurrent", "stage", "scan", "wdMin", "pressure", "vacuum", "gunTransmission", "charging", "touchAlarm", "message"];
+function readoutsSection(r, ctx) {
+  if (!r || r.hfw == null) return null; // Harbor frames carry placeholder readouts
+  const pick = Object.fromEntries(READ_KEYS.filter(k => r[k] != null && r[k] !== "").map(k => [k, r[k]]));
+  return el("div", {class: "sect"}, el("h5", {}, "Instrument readouts"), kvTable(pick, ctx),
+    r.panel ? bigSection("Instrument panel text", r.panel, ctx, false) : null);
+}
+function decisionCard(e, ctx) {
+  const out = e.output && typeof e.output === "object" && !Array.isArray(e.output) ? e.output : null, st = statusOf(out);
+  const {reason, ...rest} = out || {};
+  return el("div", {class: "evcard"}, cardHead(humanName(e.name), st, e.elapsed, el("span", {class: "evsub", title: "Decision name in the trace"}, e.name)),
+    el("div", {class: "evbody"},
+      reason != null ? reasonBanner(reason, st?.ok === false) : null,
+      section("Inputs", e.input, ctx),
+      section("Result", out ? rest : e.output, ctx),
+      e.last_image ? el("div", {class: "evmeta"}, `Last image on screen: ${e.last_image}`) : null));
+}
+function callView(x) {
+  if (x.tool === "run_bash") {
+    const o = parseBash(x.output);
+    return el("div", {class: "call"},
+      el("div", {class: "callhead"}, el("span", {class: "tool"}, "run_bash"), o.code != null ? pill({ok: o.code === 0, text: exitText(o.code)}) : null),
+      el("pre", {class: "code cmd"}, x.command ?? ""),
+      o.stdout ? [el("div", {class: "iolabel"}, "stdout"), el("pre", {class: "code"}, o.stdout)] : null,
+      o.stderr ? [el("div", {class: "iolabel"}, "stderr"), el("pre", {class: "code err"}, o.stderr)] : null,
+      !o.stdout && !o.stderr ? el("div", {class: "iolabel"}, "no output") : null);
+  }
+  if (x.tool === "view_image") {
+    const ack = String(x.ack ?? ""), size = /\((\d+) bytes\)/.exec(ack), rest = ack.split(" | ").slice(1).join(" | ");
+    return el("div", {class: "call"},
+      el("div", {class: "callhead"}, el("span", {class: "tool"}, "view_image"), el("span", {class: "vchip"}, `Viewed ${x.path ?? "?"}${size ? " · " + bytes(+size[1]) : ""}`)),
+      rest ? el("div", {class: "ack"}, pxNote(rest)) : null);
+  }
+  const {tool, ...rest} = x;
+  return el("div", {class: "call"}, el("div", {class: "callhead"}, el("span", {class: "tool"}, tool ?? "tool")), el("div", {style: "padding:6px 10px"}, kvTable(rest)));
+}
+function turnCard(e) {
+  const m = e.metrics || {}, x = m.extra || {}, calls = e.calls || [];
+  const meta = [m.cached_tokens ? `cached ${formatField("cached_tokens", m.cached_tokens)}` : null, x.reasoning_tokens ? `reasoning ${formatField("reasoning_tokens", x.reasoning_tokens)}` : null,
+    x.latency_s != null ? `model latency ${dur(x.latency_s)}` : null, x.finish_reason ? `finish: ${x.finish_reason}` : null].filter(Boolean).join(" · ");
+  return el("div", {class: "evcard"},
+    el("div", {class: "evhead"}, el("span", {class: "evtitle"}, `Turn ${e.turn ?? "?"}`), e.model ? el("span", {class: "pill model"}, e.model) : null,
+      m.prompt_tokens != null ? el("span", {class: "pill tok", title: "Prompt tokens in · completion tokens out"}, `${int(m.prompt_tokens)} in · ${int(m.completion_tokens ?? 0)} out tok`) : null,
+      el("span", {class: "spacer"}), el("span", {class: "tchip", title: `${e.elapsed} s elapsed since the run started`}, turnTime(e.elapsed))),
+    el("div", {class: "evbody"},
+      meta ? el("div", {class: "evmeta"}, meta) : null,
+      e.reasoning ? el("div", {class: "prose reasoning"}, el("div", {class: "plabel"}, "Reasoning"), richText(e.reasoning)) : null,
+      e.message ? el("div", {class: "prose message"}, el("div", {class: "plabel"}, "Assistant message"), richText(e.message)) : null,
+      calls.length ? el("div", {}, el("h5", {class: "plabel"}, `Tool calls (${calls.length})`), calls.map(callView)) : el("div", {class: "evmeta"}, "No tool calls this turn.")));
+}
+const TITLES = {opening: "Run opened", opened: "Server session", initial: "Initial instrument state", set: "Settings requested", applied: "Settings applied", wait: "Wait", frame: "Frame", acquired: "Scan acquired",
+  ticked: "Clock tick", alignment: "Alignment check", check: "Answer check", proposal: "Answer proposal", submit: "Answer submitted", verdict: "Verdict", stopped: "Run stopped", closed: "Run closed", detached: "Detached", request: "Server request", reconcile: "Reconcile"};
+function genericCard(e, ctx) {
+  const {event, stage, elapsed, utc, preview, raw, brief, reason, readouts, controls, ...rest} = e;
+  const big = Object.entries(rest).filter(([, v]) => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 12);
+  for (const [k] of big) delete rest[k];
+  if (utc != null) rest.utc = utc;
+  if (typeof rest.note === "string") rest.note = pxNote(rest.note);
+  const st = eventStatus(e);
+  return el("div", {class: "evcard"}, cardHead(TITLES[event] || label(event), st, elapsed, stage ? el("span", {class: "evsub"}, stage) : null),
+    el("div", {class: "evbody"},
+      reason != null ? reasonBanner(reason, st?.ok === false || event === "stopped") : null,
+      section(null, rest, ctx),
+      big.map(([k, v]) => bigSection(label(k), v, ctx, event === "set" || event === "applied" && k === "applied")),
+      controls && Object.keys(controls).length ? (Object.keys(controls).length > 12 ? bigSection("Controls", controls, ctx, event === "initial") : section("Controls", controls, ctx)) : null,
+      readoutsSection(readouts, ctx),
+      brief ? el("div", {class: "evmeta"}, "Task brief: see “Original brief” in the task header.") : null));
+}
+function eventCard(e, ctx) { return e.event === "decision" ? decisionCard(e, ctx) : e.event === "agent_turn" ? turnCard(e) : genericCard(e, ctx); }
+function renderTimeline() {
+  const d = cur(), tl = $("#timeline"); if (!d) return;
+  const evs = d.events || [], mk = S.drafts[S.id]?.step;
+  $("#tlcount").textContent = `${evs.length} events`;
+  const groups = [];
+  evs.forEach((e, i) => { const g = groups[groups.length - 1], st = e.stage || "run"; if (g && g.stage === st) g.items.push(i); else groups.push({stage: st, items: [i]}); });
+  tl.replaceChildren(...groups.map(g => {
+    const a = evs[g.items[0]], b = evs[g.items[g.items.length - 1]];
+    const n = g.items.length, span = a === b || a.elapsed === b.elapsed ? since(a.elapsed) : `${since(a.elapsed)} → ${since(b.elapsed)}`;
+    const det = el("details", {class: "grp", open: true}, el("summary", {title: `${a.elapsed ?? "?"} s → ${b.elapsed ?? "?"} s elapsed`}, g.stage,
+      el("span", {class: "dim"}, `${n} event${n === 1 ? "" : "s"} · ${span}`)));
+    for (const i of g.items) det.append(evRow(evs[i], i, mk));
+    return det;
+  }));
+}
+const isSubmissionTurn = e => e.event === "agent_turn" && (
+  (e.calls || []).some(c => /\bsem-submit\b/.test(String(c.command || "")) || /"verdict"\s*:/.test(String(c.output || "")))
+  || (!(e.calls || []).length && Boolean(e.message))
+);
+function evRow(e, i, mk) {
+  const masked = (HIDDEN.has(e.event) || isSubmissionTurn(e)) && !S.reveal, ctx = {task: cur()?.task, name: e.name, axis: e.input?.axis};
+  const box = el("div", {class: `ev k-${e.event}` + (i === S.sel ? " sel" : "") + (i === mk ? " marked" : "") + (mk != null && i > mk ? " after" : ""), "data-i": i});
+  box.append(el("div", {class: "row", onclick: () => { if (!S.open.has(i)) return inspectStep(i); S.sel = i; S.open.delete(i); renderTimeline(); }},
+    el("span", {class: "ix"}, i), el("span", {class: "t", title: typeof e.elapsed === "number" ? `${e.elapsed} s elapsed` : null}, since(e.elapsed)),
+    el("span", {class: "name"}, e.event === "agent_turn" && e.turn != null ? `turn ${e.turn}` : e.event),
+    el("span", {class: "sum" + (masked ? " masked" : "")}, masked ? (e.event==="decision" ? humanName(e.name) : "Hidden until reveal (R)") : summary(e, ctx))));
+  if (S.open.has(i)) {
+    const det = el("div", {class: "detail"});
+    det.append(el("div", {class: "acts"},
+      el("button", {class: "btn" + (i === mk ? " on" : ""), "data-mark": i, onclick: ev => { ev.stopPropagation(); mark(i); }}, i === mk ? "⚑ Marked first problem" : "⚑ Mark first problem", el("kbd", {}, "M")),
+      !masked && e.preview ? el("button", {class: "btn", onclick: () => zoom(safeUrl(e.preview), safeUrl(e.raw) || safeUrl(e.preview))}, "Zoom image") : null,
+      !masked && e.raw ? el("a", {class: "btn", href: safeUrl(e.raw), target: "_blank", rel: "noopener"}, "Raw ↗") : null));
+    if (masked) det.append(el("button",{class:"linkbtn",onclick:toggleReveal},"Reveal decision and outcome (R)"));
+    else det.append(eventCard(e, ctx),
+      el("details", {class: "rawjson", open: S.rawOpen.has(i) || null, ontoggle: ev => ev.target.open ? S.rawOpen.add(i) : S.rawOpen.delete(i)}, el("summary", {}, "Raw event JSON"), pre(e)));
+    box.append(det);
+  }
+  return box;
+}
+function toggleReveal() { S.reveal = !S.reveal; if (!S.reveal) S.overlay = false; render(); renderList(); }
+function toggleOverlay() { if (!S.reveal) return toast("Reveal the answer first (R)"); if (!overlayEvent(cur())) return toast("No answer overlay in this trace"); S.overlay = !S.overlay; render(); }
+function zoom(src, raw) {
+  if (!src) return;
+  $("#lbimg").src = src; $("#lbraw").href = raw || src; const lb = $("#lightbox"); lb.classList.remove("hidden", "actual");
+}
+const closeOverlays = () => { $("#lightbox").classList.add("hidden"); $("#help").classList.add("hidden"); };
+
+// ---------- events ----------
+$("#btn-pass").onclick = () => setLabel("pass");
+$("#btn-fail").onclick = () => setLabel("fail");
+$("#btn-defer").onclick = () => setLabel("defer");
+$("#undo").onclick = undo;
+$("#copycase").onclick = async () => {
+  const d=cur(), a=S.drafts[S.id]; if(!d || !a)return;
+  const i=a.step ?? S.sel, e=d.events[i], frame=frameEvents(d).findLast(x=>i == null || x.i<=i);
+  const lines=[d.task+" · "+(a.label || "unrated"),location.href,d.langfuse,
+    e ? "Step #"+i+" · "+e.stage+" · "+(e.name || e.event) : "",
+    frame ? new URL(frame.e.raw,location.href).href : "",
+    S.reveal ? "Outcome "+d.outcome+" "+(d.summary.reason || "") : "",a.notes];
+  try { await navigator.clipboard.writeText(lines.filter(Boolean).join("\n")); toast("Case copied"); }
+  catch { toast("Clipboard unavailable"); }
+};
+$("#savenext").onclick = saveNext;
+$("#notes-edit").onclick = () => editNotes(!S.editNotes);
+$("#notes").addEventListener("input", e => {
+  const id = S.id; if (!id) return;
+  if (S.conflict[id]) { toast("Resolve the conflict first"); return; }
+  const d = S.drafts[id], s = saver(id);
+  if (!s.timer) (S.undo[id] ||= []).push({...d}); // one undo step per typing burst
+  d.notes = e.target.value; S.editNotes = true; renderNotes(d.notes); schedule(id, 600);
+});
+$("#notes").addEventListener("blur", () => { if (S.id && saver(S.id).timer) save(S.id); });
+$("#filter-label").onchange = applyFilter;
+$("#filter-frames").onchange = applyFilter;
+$("#jump").addEventListener("keydown", e => { if (e.key === "Enter") jump(e.target.value); if (e.key === "Escape") e.target.blur(); });
+$("#helpbtn").onclick = () => $("#help").classList.toggle("hidden");
+$("#help").onclick = () => $("#help").classList.add("hidden");
+$("#menu").onclick = () => $("#listpane").classList.toggle("open");
+$("#lbclose").onclick = closeOverlays;
+$("#lightbox").addEventListener("click", e => { if (e.target.id === "lbimg") $("#lightbox").classList.toggle("actual"); else if (e.target.id === "lightbox") closeOverlays(); });
+window.addEventListener("resize", fitStage);
+$("#expandall").onclick = () => document.querySelectorAll("#timeline .grp").forEach(g => g.open = true);
+window.addEventListener("beforeunload", e => { if (S.list.some(t => dirty(t.id))) { for (const t of S.list) if (saver(t.id).timer) save(t.id); e.preventDefault(); } });
+document.addEventListener("keydown", e => {
+  const meta = e.metaKey || e.ctrlKey, typing = /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement?.tagName);
+  if (e.key === "Escape") {
+    if (!$("#lightbox").classList.contains("hidden") || !$("#help").classList.contains("hidden")) closeOverlays();
+    else if (S.ctxOpen && !typing) setCtxPanel(null);
+    if (typing) document.activeElement.blur();
+    return;
+  }
+  if (!cur() || $("#side").inert || !$("#lightbox").classList.contains("hidden") || !$("#help").classList.contains("hidden")) return;
+  if (meta && e.key.toLowerCase() === "s") { e.preventDefault(); if (S.id) save(S.id); return; }
+  if (meta && e.key === "Enter") { e.preventDefault(); saveNext(); return; }
+  if (typing || meta || e.altKey || (e.key === "Enter" && /^(BUTTON|SUMMARY|A)$/.test(document.activeElement?.tagName))) return;
+  const evs = cur()?.events || [];
+  const k = e.key;
+  const act = {
+    ArrowRight: () => step(1), j: () => step(1), ArrowLeft: () => step(-1), k: () => step(-1),
+    "1": () => setLabel("pass"), "2": () => setLabel("fail"), d: () => setLabel("defer"), u: undo,
+    ",": () => showFrame(S.frame - 1, true), ".": () => showFrame(S.frame + 1, true),
+    ArrowDown: () => { S.sel = Math.min(evs.length - 1, (S.sel ?? -1) + 1); renderTimeline(); document.querySelector(`.ev[data-i="${S.sel}"]`)?.scrollIntoView({block: "nearest"}); },
+    ArrowUp: () => { S.sel = Math.max(0, (S.sel ?? evs.length) - 1); renderTimeline(); document.querySelector(`.ev[data-i="${S.sel}"]`)?.scrollIntoView({block: "nearest"}); },
+    Enter: () => { if (S.sel == null) return; if (!S.open.has(S.sel)) return inspectStep(S.sel); S.open.delete(S.sel); renderTimeline(); },
+    m: () => S.sel == null ? toast("Select a timeline step first (↑ ↓ or click)") : mark(S.sel),
+    n: () => editNotes(true), r: toggleReveal, o: toggleOverlay, g: toggleCtx,
+    z: () => { const img = $("#frame"); if (img) img.click(); },
+    l: () => { const a = $("#langfuse"); if (a?.href) window.open(a.href, "_blank", "noopener"); else toast("No Langfuse trace for this run"); },
+    "/": () => $("#jump").focus(), "?": () => $("#help").classList.toggle("hidden"),
+  }[k.length === 1 ? k.toLowerCase() : k];
+  if (act) { e.preventDefault(); act(); }
+});
+
+// ---------- boot ----------
+(async () => {
+  try { S.list = (await api("")).traces || []; }
+  catch (e) { $("#view").replaceChildren(el("div", {class: "empty"}, `Could not load traces: ${e.message}`)); $("#counts").textContent = "offline"; renderCtx(null); return; }
+  S.list.sort((a, b) => (b.started || 0) - (a.started || 0));
+  for (const t of S.list) S.revs[t.id] = t.annotation?.revision ?? 0;
+  applyFilter();
+  if (!S.list.length) { $("#side").inert=true; renderCtx(null); $("#view").replaceChildren(el("div", {class: "empty"}, "No traces yet. Run the agent, then reload.")); return; }
+  const want = decodeURIComponent(location.hash.slice(1));
+  const start = item(want) || S.list.find(t => t.frames > 0) || S.list[0];
+  openTrace(start.id);
+})();
+</script>
+</body>
+</html>

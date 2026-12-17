@@ -1,0 +1,403 @@
+[
+  {
+    "controls": {
+      "apX": 0.96,
+      "apY": -0.0,
+      "brightness": 0,
+      "bsX": -0.0,
+      "bsY": -0.0,
+      "contrast": 50,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gsX": 0.6,
+      "gsY": -0.0,
+      "gtX": -0.0,
+      "gtY": -0.0,
+      "hv": 5000,
+      "lowVac": false,
+      "mag": 2000,
+      "pres": 53.3288,
+      "reduced": false,
+      "res": "128x96",
+      "rot": 0,
+      "scX": 0.96,
+      "scY": -0.0,
+      "spot": 5,
+      "srot": -0.0,
+      "stageX": -0.0,
+      "stageY": -0.0,
+      "stigX": -0.0,
+      "stigY": -0.0,
+      "tilt": 0,
+      "tvScan": false,
+      "tvres": "128x96",
+      "wd": 0.01,
+      "wobble": false,
+      "xover": true
+    },
+    "readouts": {
+      "beam": true,
+      "charging": false,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gunTransmission": 0.06606215960637717,
+      "hfw": 6.35e-05,
+      "hv": 5000,
+      "lowVac": false,
+      "mag": 2000,
+      "pixel": 6.201171875e-08,
+      "pressure": 0.00038018939632056124,
+      "spot": 5,
+      "touchAlarm": false,
+      "wdMin": 0.003,
+      "xover": [
+        -0.3193918,
+        0.1118702
+      ],
+      "stage": {
+        "rot": 0,
+        "tilt": 0,
+        "wd": 0.01,
+        "x": -0.0,
+        "y": -0.0
+      },
+      "panel": {
+        "apMeta": "Wobble image swing ≈ 14.6 px · aim for 0 (no sideways motion)",
+        "scMeta": "Image shift on stigmating ≈ 3.7 px per modulation · aim for 0",
+        "hfwMeta": "HFW 100 µm · pixel 97.7 nm",
+        "stageMeta": "Z limit ≥ 3.00 mm (touch alarm) · eucentric"
+      },
+      "scan": {
+        "frozen": false,
+        "frame": 1
+      }
+    },
+    "run": {
+      "actions_used": 1,
+      "attempts_used": 0,
+      "time_used": 0.34825942758470774
+    }
+  },
+  {
+    "controls": {
+      "apX": 0.96,
+      "apY": -0.0,
+      "brightness": 0,
+      "bsX": -0.0,
+      "bsY": -0.0,
+      "contrast": 50,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gsX": 0.6,
+      "gsY": -0.0,
+      "gtX": -0.0,
+      "gtY": -0.0,
+      "hv": 5000,
+      "lowVac": false,
+      "mag": 2000,
+      "pres": 53.3288,
+      "reduced": false,
+      "res": "128x96",
+      "rot": 0,
+      "scX": 0.96,
+      "scY": -0.0,
+      "spot": 5,
+      "srot": -0.0,
+      "stageX": -0.0,
+      "stageY": -0.0,
+      "stigX": -0.0,
+      "stigY": -0.0,
+      "tilt": 0,
+      "tvScan": false,
+      "tvres": "128x96",
+      "wd": 0.01,
+      "wobble": false,
+      "xover": true
+    },
+    "readouts": {
+      "beam": true,
+      "charging": false,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gunTransmission": 0.06606215960637717,
+      "hfw": 6.35e-05,
+      "hv": 5000,
+      "lowVac": false,
+      "mag": 2000,
+      "pixel": 6.201171875e-08,
+      "pressure": 0.00038018939632056124,
+      "spot": 5,
+      "touchAlarm": false,
+      "wdMin": 0.003,
+      "xover": [
+        -0.3193918,
+        0.1118702
+      ],
+      "stage": {
+        "rot": 0,
+        "tilt": 0,
+        "wd": 0.01,
+        "x": -0.0,
+        "y": -0.0
+      },
+      "panel": {
+        "apMeta": "Wobble image swing ≈ 38.6 px · aim for 0 (no sideways motion)",
+        "scMeta": "Image shift on stigmating ≈ 17.2 px per modulation · aim for 0",
+        "hfwMeta": "HFW 63.5 µm · pixel 62.0 nm",
+        "stageMeta": "Z limit ≥ 3.00 mm (touch alarm) · eucentric"
+      },
+      "scan": {
+        "frozen": false,
+        "frame": 2
+      }
+    },
+    "run": {
+      "actions_used": 1,
+      "attempts_used": 0,
+      "time_used": 0.7293901150114834
+    }
+  },
+  {
+    "controls": {
+      "apX": -0.0,
+      "apY": 0.96,
+      "brightness": 0,
+      "bsX": -0.0,
+      "bsY": -0.0,
+      "contrast": 50,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gsX": -0.0,
+      "gsY": 0.6,
+      "gtX": -0.0,
+      "gtY": -0.0,
+      "hv": 5000,
+      "lowVac": false,
+      "mag": 2000,
+      "pres": 53.3288,
+      "reduced": false,
+      "res": "128x96",
+      "rot": 0,
+      "scX": -0.0,
+      "scY": 0.96,
+      "spot": 5,
+      "srot": -0.0,
+      "stageX": -0.0,
+      "stageY": -0.0,
+      "stigX": -0.0,
+      "stigY": -0.0,
+      "tilt": 0,
+      "tvScan": false,
+      "tvres": "128x96",
+      "wd": 0.01,
+      "wobble": false,
+      "xover": true
+    },
+    "readouts": {
+      "beam": true,
+      "charging": false,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gunTransmission": 0.00038438974161695275,
+      "hfw": 6.35e-05,
+      "hv": 5000,
+      "lowVac": false,
+      "mag": 2000,
+      "pixel": 6.201171875e-08,
+      "pressure": 0.00038018939632056124,
+      "spot": 5,
+      "touchAlarm": false,
+      "wdMin": 0.003,
+      "xover": [
+        -0.3193918,
+        0.1118702
+      ],
+      "stage": {
+        "rot": 0,
+        "tilt": 0,
+        "wd": 0.01,
+        "x": -0.0,
+        "y": -0.0
+      },
+      "panel": {
+        "apMeta": "Wobble image swing ≈ 18.9 px · aim for 0 (no sideways motion)",
+        "scMeta": "Image shift on stigmating ≈ 14.9 px per modulation · aim for 0",
+        "hfwMeta": "HFW 63.5 µm · pixel 62.0 nm",
+        "stageMeta": "Z limit ≥ 3.00 mm (touch alarm) · eucentric"
+      },
+      "scan": {
+        "frozen": false,
+        "frame": 3
+      }
+    },
+    "run": {
+      "actions_used": 2,
+      "attempts_used": 0,
+      "time_used": 0.8967588995583355
+    }
+  },
+  {
+    "controls": {
+      "apX": -0.41385131951402254,
+      "apY": 0.39544080440001483,
+      "brightness": 0,
+      "bsX": -0.0,
+      "bsY": -0.0,
+      "contrast": 50,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gsX": 0.33251149999999996,
+      "gsY": -0.09637969999999993,
+      "gtX": 0.3193918,
+      "gtY": -0.1118702,
+      "hv": 1500,
+      "lowVac": false,
+      "mag": 100,
+      "pres": 53.3288,
+      "reduced": false,
+      "res": "512x384",
+      "rot": 0,
+      "scX": -0.44919302504150765,
+      "scY": -0.1865530072831581,
+      "spot": 3,
+      "srot": -0.0,
+      "stageX": -0.0,
+      "stageY": -0.0,
+      "stigX": -0.0,
+      "stigY": -0.0,
+      "tilt": 0,
+      "tvScan": false,
+      "tvres": "128x96",
+      "wd": 0.01,
+      "wobble": false,
+      "xover": false
+    },
+    "readouts": {
+      "beam": true,
+      "charging": false,
+      "detector": "etd",
+      "dwell": 1e-06,
+      "focus": 0.009915,
+      "gunTransmission": 1,
+      "hfw": 0.0012699999999999999,
+      "hv": 1500,
+      "lowVac": false,
+      "mag": 100,
+      "pixel": 1.2402343749999999e-06,
+      "pressure": 0.00038018939632056124,
+      "spot": 3,
+      "touchAlarm": false,
+      "wdMin": 0.003,
+      "xover": null,
+      "stage": {
+        "rot": 0,
+        "tilt": 0,
+        "wd": 0.01,
+        "x": -0.0,
+        "y": -0.0
+      },
+      "panel": {
+        "apMeta": "Wobble image swing ≈ 0.0 px · aim for 0 (no sideways motion)",
+        "scMeta": "Image shift on stigmating ≈ 0.0 px per modulation · aim for 0",
+        "hfwMeta": "HFW 1.27 mm · pixel 1.24 µm",
+        "stageMeta": "Z limit ≥ 3.00 mm (touch alarm) · eucentric"
+      },
+      "scan": {
+        "frozen": false,
+        "frame": 4
+      }
+    },
+    "run": {
+      "actions_used": 3,
+      "attempts_used": 0,
+      "time_used": 1.0621166420169175
+    },
+    "image": "01.png"
+  },
+  {
+    "controls": {
+      "apX": -0.41385131951402254,
+      "apY": 0.39544080440001483,
+      "brightness": 0,
+      "bsX": -0.0,
+      "bsY": -0.0,
+      "contrast": 35,
+      "detector": "etd",
+      "dwell": 5e-06,
+      "focus": 0.009915,
+      "gsX": 0.33251149999999996,
+      "gsY": -0.09637969999999993,
+      "gtX": 0.3193918,
+      "gtY": -0.1118702,
+      "hv": 1500,
+      "lowVac": false,
+      "mag": 577.9,
+      "pres": 53.3288,
+      "reduced": false,
+      "res": "1024x768",
+      "rot": 0,
+      "scX": -0.44919302504150765,
+      "scY": -0.1865530072831581,
+      "spot": 3,
+      "srot": -0.0,
+      "stageX": -1.7983398437499994e-05,
+      "stageY": -6.139160156249999e-05,
+      "stigX": -0.0,
+      "stigY": -0.0,
+      "tilt": 0,
+      "tvScan": false,
+      "tvres": "128x96",
+      "wd": 0.01,
+      "wobble": false,
+      "xover": false
+    },
+    "readouts": {
+      "beam": true,
+      "charging": false,
+      "detector": "etd",
+      "dwell": 5e-06,
+      "focus": 0.009915,
+      "gunTransmission": 1,
+      "hfw": 0.00021976120436061603,
+      "hv": 1500,
+      "lowVac": false,
+      "mag": 577.9,
+      "pixel": 2.146105511334141e-07,
+      "pressure": 0.00038018939632056124,
+      "spot": 3,
+      "touchAlarm": false,
+      "wdMin": 0.003,
+      "xover": null,
+      "stage": {
+        "rot": 0,
+        "tilt": 0,
+        "wd": 0.01,
+        "x": -1.7983398437499994e-05,
+        "y": -6.139160156249999e-05
+      },
+      "panel": {
+        "apMeta": "Wobble image swing ≈ 0.0 px · aim for 0 (no sideways motion)",
+        "scMeta": "Image shift on stigmating ≈ 0.0 px per modulation · aim for 0",
+        "hfwMeta": "HFW 220 µm · pixel 215 nm",
+        "stageMeta": "Z limit ≥ 3.00 mm (touch alarm) · eucentric"
+      },
+      "scan": {
+        "frozen": false,
+        "frame": 5
+      }
+    },
+    "run": {
+      "actions_used": 4,
+      "attempts_used": 0,
+      "time_used": 1.7711291401647031
+    },
+    "image": "02.png"
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "selected": {
+    "patch-unetched": {
+      "wall_seconds": 11.485019591869786,
+      "accepted": true,
+      "frames": 2,
+      "server_meter_seconds": 1.7711291401647031,
+      "simulated_seconds": 11.1
+    },
+    "particle-size": {
+      "wall_seconds": 22.077663292875513,
+      "accepted": true,
+      "frames": 7,
+      "server_meter_seconds": 2.3383365510962903,
+      "simulated_seconds": 38.4
+    },
+    "particle-find": {
+      "wall_seconds": 15.719091472914442,
+      "accepted": true,
+      "frames": 5,
+      "server_meter_seconds": 1.609426581300795,
+      "simulated_seconds": 27.3
+    },
+    "cone-angle": {
+      "wall_seconds": 20.974077492021024,
+      "accepted": true,
+      "frames": 10,
+      "server_meter_seconds": 4.608469488564879,
+      "simulated_seconds": 15.5
+    },
+    "patch-etched": {
+      "wall_seconds": 7.793706352123991,
+      "accepted": true,
+      "frames": 2,
+      "server_meter_seconds": 0.6716356426477432,
+      "simulated_seconds": 6.300000000000001
+    },
+    "pad-crack": {
+      "wall_seconds": 8.034675569972023,
+      "accepted": true,
+      "frames": 2,
+      "server_meter_seconds": 0.6040010559372604,
+      "simulated_seconds": 7.75
+    },
+    "gap-particle": {
+      "wall_seconds": 25.823268559062853,
+      "accepted": true,
+      "frames": 18,
+      "server_meter_seconds": 3.478426310699433,
+      "simulated_seconds": 25.35
+    },
+    "track-short": {
+      "wall_seconds": 41.620012546889484,
+      "accepted": true,
+      "frames": 11,
+      "server_meter_seconds": 10.710143361706287,
+      "simulated_seconds": 48.4
+    },
+    "track-crack": {
+      "wall_seconds": 25.973005512030795,
+      "accepted": true,
+      "frames": 10,
+      "server_meter_seconds": 2.6785560455173254,
+      "simulated_seconds": 27.9
+    }
+  },
+  "later": {
+    "track-short": {
+      "wall_seconds": 20.28476190310903,
+      "accepted": true,
+      "frames": 9,
+      "server_meter_seconds": 1.7742494493722916,
+      "simulated_seconds": 19.35
+    },
+    "track-crack": {
+      "wall_seconds": 27.008996539050713,
+      "accepted": false,
+      "frames": 13,
+      "server_meter_seconds": 2.5716123622842133,
+      "simulated_seconds": 33.4
+    }
+  }
+}
