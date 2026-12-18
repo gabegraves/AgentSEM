@@ -2,6 +2,8 @@
 
 **Gabe Graves (Trained Matter) and Sven Voigt (Maximal Intelligence Corporation) · Microscopy Hackathon 3.2 · Universal SEM Defect Hunt Agent**
 
+[![Watch the two-minute film](docs/poster.jpg)](docs/AgentSEM.mp4)
+
 [Watch the two-minute film](docs/AgentSEM.mp4) · [Read the two-page paper](docs/summary.pdf) · [Captions](docs/AgentSEM.vtt) · [Transcript](docs/transcript.md)
 
 AgentSEM uses task-specific image measurements to control a virtual scanning electron microscope. Scored runs lock automatic focus and stigmation. The controller uses intact wires to adjust the beam for breaks and shorts. The other tasks use particle contrast, electrode edges, pad and patch geometry or pillar profiles.
