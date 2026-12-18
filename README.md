@@ -1,6 +1,6 @@
 # AgentSEM
 
-**Gabe Graves and Sven Voigt · Microscopy Hackathon 3.2 · Universal SEM Defect Hunt Agent**
+**Gabe Graves (Trained Matter) and Sven Voigt (Maximal Intelligence Corporation) · Microscopy Hackathon 3.2 · Universal SEM Defect Hunt Agent**
 
 [Watch the two-minute film](docs/AgentSEM.mp4) · [Read the two-page paper](docs/summary.pdf) · [Captions](docs/AgentSEM.vtt) · [Transcript](docs/transcript.md)
 
