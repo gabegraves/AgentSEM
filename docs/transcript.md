@@ -12,7 +12,7 @@ The [selected practice sweep](../practice/timing.json) took 179.50 seconds acros
 
 The closing plate shows [the nine official attempts by `agent-1`](../official/results.json). The [methods](methods.md#official-results) describe the team’s two other entries. The first usable pillar appeared at 10.28 s on the scoring meter. The point ranges for time and measurement error come from the rounded pillar score and timing bounds. All microscope images in the film come from practice.
 
-Diogo Aguiam and Joana Santos at INL supplied Virtual SEM. We adjusted display contrast and enlarged parts of the recorded images. The cuts and pauses follow the explanation. GPT-6.3 Astra drafted the narration. Chatterbox generated the voice at its original speed.
+Diogo Aguiam and Joana Santos at INL supplied Virtual SEM. We adjusted display contrast and enlarged parts of the recorded images. The cuts and pauses follow the explanation.
 
 ## Narration
 
