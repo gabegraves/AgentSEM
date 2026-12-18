@@ -1,130 +1,106 @@
 WEBVTT
 
-00:00:00.500 --> 00:00:02.740
-One of these wires is broken.
+00:00:00.400 --> 00:00:03.708
+There's a broken wire on this simulated chip. Where
 
-00:00:02.740 --> 00:00:04.320
-Take a moment and see
+00:00:03.708 --> 00:00:05.190
+would you look first?
 
-00:00:04.320 --> 00:00:07.314
-where you'd put the
-microscope for a closer look.
+00:00:05.600 --> 00:00:09.315
+This is a practice replay. Watch the vertical wires
 
-00:00:10.083 --> 00:00:13.823
-Look at the vertical wires,
+00:00:09.315 --> 00:00:11.621
 about a third of the way down.
 
-00:00:13.823 --> 00:00:15.794
-Would you spot it from here?
+00:00:11.933 --> 00:00:15.493
+The microscope starts out of alignment. We reset the
 
-00:00:16.500 --> 00:00:19.920
-This first scan of the simulated
-chip looks almost empty.
+00:00:15.493 --> 00:00:19.189
+stage, check the beam and find where two wire patterns
 
-00:00:19.920 --> 00:00:23.480
-But over on the right,
-two sets of wires meet.
+00:00:19.189 --> 00:00:22.183
+meet. A touch alarm would stop the search.
 
-00:00:23.480 --> 00:00:26.311
-That's where our program goes first.
+00:00:22.500 --> 00:00:26.036
+Count the stripes on the right. On the left, there's a
 
-00:00:26.875 --> 00:00:29.135
-On the right you can count the stripes.
+00:00:26.036 --> 00:00:29.114
+second set running horizontally. They're almost
 
-00:00:29.135 --> 00:00:31.195
-On the left, there's a whole set
+00:00:29.114 --> 00:00:29.889
+invisible.
 
-00:00:31.195 --> 00:00:34.417
-of horizontal wires
-that you can barely see.
+00:00:30.200 --> 00:00:34.201
+The spacing of intact wires gives us a signal we can
 
-00:00:35.167 --> 00:00:37.567
-The program tries two focus settings
+00:00:34.201 --> 00:00:38.126
+measure. We vary focus and stigmation, then use the
 
-00:00:37.567 --> 00:00:40.807
-and changes the shape
-of the electron beam.
+00:00:38.126 --> 00:00:41.016
+stronger signal to reshape the beam.
 
-00:00:40.807 --> 00:00:43.587
-It uses the spacing of the clearer stripes
+00:00:41.333 --> 00:00:45.126
+Watch the left as we return to the same focus setting.
 
-00:00:43.587 --> 00:00:45.340
-to make a correction.
+00:00:45.126 --> 00:00:48.848
+The fine wires reappear. The chamber pressure changed
 
-00:00:45.875 --> 00:00:49.835
-Watch the left side as we go back
-to the original focus setting.
+00:00:48.848 --> 00:00:49.881
+a little too.
 
-00:00:49.835 --> 00:00:52.807
-Now you can see the fine wires too.
+00:00:50.200 --> 00:00:54.508
+Back in the wide view, look just right of center. See
 
-00:00:54.167 --> 00:00:55.947
-Here's that wide view again.
+00:00:54.508 --> 00:00:56.742
+the dark spot on one wire?
 
-00:00:55.947 --> 00:00:58.587
-Compare each wire with its neighbors.
+00:00:57.067 --> 00:01:00.972
+Up close, a half turn swaps the broken ends. We slide
 
-00:00:58.587 --> 00:01:01.938
-See the dark spot, just right of center?
+00:01:00.972 --> 00:01:04.582
+the rotated image into alignment. Half that shift
 
-00:01:04.208 --> 00:01:06.308
-Up close you can see both ends.
+00:01:04.582 --> 00:01:07.060
+points to the middle of the gap.
 
-00:01:06.308 --> 00:01:08.468
-The program rotates the scan
+00:01:07.367 --> 00:01:10.882
+The simulator accepted that position. The search took
 
-00:01:08.468 --> 00:01:10.968
-and uses the symmetry of those ends
+00:01:10.882 --> 00:01:14.585
+about twenty-six seconds, including setup and cleanup.
 
-00:01:10.968 --> 00:01:13.325
-to locate the middle of the gap.
+00:01:14.900 --> 00:01:18.471
+All nine practice answers passed in this sweep. Fixed
 
-00:01:14.625 --> 00:01:17.145
-The simulator accepted that position.
+00:01:18.471 --> 00:01:22.027
+rules check image quality without a language model.
 
-00:01:17.145 --> 00:01:19.825
-The whole search took
-about twenty six seconds,
+00:01:22.333 --> 00:01:25.385
+On another chip the break is visible, but the
 
-00:01:19.825 --> 00:01:23.740
-including the time we spent
-opening and closing the session.
+00:01:25.385 --> 00:01:29.098
+simulator rejected the image. It wasn't sharp enough.
 
-00:01:24.167 --> 00:01:28.815
-That was one of nine accepted
-answers in this practice sweep.
+00:01:29.400 --> 00:01:32.812
+In official scoring, one operator passed all nine
 
-00:01:30.208 --> 00:01:33.248
-On another chip, you
-can still see the break.
+00:01:32.812 --> 00:01:36.572
+tasks with zero touch alarms. We scored eight thousand
 
-00:01:33.248 --> 00:01:37.664
-This time the simulator said
-the image wasn't sharp enough.
+00:01:36.572 --> 00:01:40.053
+nine hundred thirty-six point nine two out of nine
 
-00:01:37.958 --> 00:01:42.218
-With later versions, our agent
-had one try at each official task.
+00:01:40.053 --> 00:01:40.800
+thousand.
 
-00:01:42.218 --> 00:01:43.698
-All nine passed.
+00:01:41.200 --> 00:01:44.427
+Pillar angle cost us the most. After focus and
 
-00:01:43.698 --> 00:01:47.138
-We scored eight thousand nine
-hundred thirty six point nine two
+00:01:44.427 --> 00:01:48.145
+stigmation recovery, the first usable pillar appeared
 
-00:01:47.138 --> 00:01:48.965
-out of nine thousand.
+00:01:48.145 --> 00:01:51.863
+over ten seconds of scored meter time in. There, time
 
-00:01:49.208 --> 00:01:51.828
-The pillar angle cost us the most.
-
-00:01:51.828 --> 00:01:54.388
-Just getting a clear view took time.
-
-00:01:54.388 --> 00:01:55.968
-Between the electrodes,
-
-00:01:55.968 --> 00:01:59.630
-we missed the particle center
-by about nine nanometers.
+00:01:51.863 --> 00:01:54.999
+cost us more points than measurement error.

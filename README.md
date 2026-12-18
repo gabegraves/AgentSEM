@@ -79,4 +79,4 @@ Following the organizers’ [invitation to test automated workflows on physical 
 
 The [MIT license](LICENSE) covers the team's code and documents. The practice images are recorded outputs of the organizers’ Virtual SEM by Diogo Aguiam and Joana Santos (INL). The simulator and its [Python client](https://github.com/daguiam/semtwin-hackathon) are not included.
 
-AI coding assistants helped develop and test the controller. No person or language model acts between the start of a run and its answer. GPT-6.3 Astra drafted the report and narration from the recordings. Inkling v4.2 and Smaug assisted with editing the paper. The film uses a synthetic Chatterbox voice at natural speed.
+AI coding assistants helped develop and test the controller. No person or language model acts between the start of a run and its answer. GPT-6.3 Astra drafted the report and narration from the recordings. Gemini 4 Neon, Inkling v4.2 and Smaug helped edit the paper. The film uses a synthetic Chatterbox voice at natural speed.

@@ -1,59 +1,32 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[a4paper,11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[helvet]{sfmath}
-\usepackage[scaled=.94]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage[margin=0.70in,top=0.65in,bottom=0.65in]{geometry}
-\usepackage{graphicx,amsmath,booktabs,microtype,caption,titlesec}
-\usepackage[hidelinks]{hyperref}
-\titleformat{\section}{\large\bfseries}{\thesection.}{.5em}{}
-\titlespacing*{\section}{0pt}{10pt}{4pt}
-\captionsetup{font={small,sf},labelfont=bf,labelsep=period,justification=justified,
- singlelinecheck=false,skip=4pt}
-\renewcommand{\figurename}{Fig.}
-\setlength{\parindent}{1.4em}
-\setlength{\parskip}{1pt}
-\setlength{\intextsep}{6pt}
-\setlength{\abovedisplayskip}{6pt}
-\setlength{\belowdisplayskip}{6pt}
+\usepackage{mathptmx,tgtermes,amsmath,graphicx,booktabs,microtype,xcolor}
+\usepackage[margin=17mm,top=15mm,bottom=15mm]{geometry}
+\usepackage[colorlinks,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Closed-loop defect search and pillar metrology in a virtual scanning electron microscope},pdfauthor={Gabe Graves (Trained Matter) and Sven Voigt (Maximal Intelligence Corporation)}}
 \pagestyle{empty}
-\newcommand{\paper}[3]{%
-\hypersetup{pdftitle={#1},pdfauthor={#2}}%
-\begin{center}
-{\fontsize{16}{18.5}\selectfont\bfseries #1\par}
-\vspace{5pt}
-{\normalsize #2\par}
-{\small Microscopy Hackathon 3, Project #3\par}
-\end{center}}
-\newcommand{\refs}{\section*{References}\small\setlength{\parindent}{0pt}}
+\setlength\parindent{0pt}
+\setlength\parskip{2.8pt}
+\setlength\emergencystretch{10pt}
 \begin{document}
-\paper{Automated defect measurements in a virtual SEM with AgentSEM}{Gabe Graves and Sven Voigt}{3.2}
-
-\section*{Abstract}
-AgentSEM controls a virtual scanning electron microscope (SEM) with task-specific image measurements. On 17 December 2026 one automated operator solved all nine official tasks in one attempt each for 8,936.92 of 9,000 points. No touch alarms occurred. These warn when the stage comes too close to the lens. Pillar angle cost the most points. One specimen per task cannot establish reliability. The archive replays an earlier practice series.
-
-\section{Microscope control}
-The controller starts at an unknown position with a misaligned column~[1,2]. Scored runs lock automatic focus and stigmation~[3]. One rule-based Python program reads the task, images and instrument settings. No person or language model acts between the start of a run and its answer. Only the grader knows the target.
-
-For a break or short, the controller adjusts the beam on intact wires. Their spacing produces a spectral peak that astigmatism can weaken in one direction (Fig.~1). Other tasks use particle contrast, electrode edges, pad and patch geometry or pillar profiles. The grader also checks sharpness for position answers.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=.93\linewidth]{wires.png}
-\caption{Practice chip. (a,b) Backscattered electrons at 2,000\texttimes{}, same field and $-45$~\textmu m focus offset. Fine horizontal wires on the left appear only in (b). (c) Break at 6,400\texttimes{} (arrow), low-vacuum detector. All crops share one intensity range.}
-\end{figure}
-
-After a 100\texttimes{} survey the controller took four views at 15~kV where the wires meet. The weakest fine-wire peak had a power-to-noise ratio of 15.53, below the required 25. After adjustment on coarse wires the ratio rose to 2,252.05. Pressure also drifted from 79.45 to 79.98~Pa, so we cannot attribute the gain to the stigmator alone. A dark spot at 650\texttimes{} prompted two closer views. The controller matched the ends to their $180^\circ$ rotation. The estimate shifted by 141~nm. Only the final position was graded, so the change has no separate verdict.
-
-\section{Official results}
-\begin{table}[!ht]
-\centering
-\caption{One attempt per task by a single automated operator. Images are retained scans. Meter shows the scored clock (server wall time less simulator waits) at the last reading before submission. Actions are counted through that reading. Scoring uses the later submission time. Elapsed is unscored client time from session opening to verdict.}
-\small
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Task & Images & Actions & Meter (s) & Elapsed (s) & Points \\
-\midrule
+\fontsize{11}{13}\selectfont
+{\centering \bfseries \fontsize{17}{19}\selectfont Closed-loop defect search and pillar metrology in a virtual\\ scanning electron microscope\par}
+{\centering \fontsize{12}{14}\selectfont Gabe Graves (Trained Matter) and Sven Voigt (Maximal Intelligence Corporation)\par}
+{\centering \fontsize{10.5}{12.5}\selectfont Microscopy Hackathon 3, Project 3.2\par}
+{\fontsize{11}{13}\selectfont \textbf{Abstract.} Locking out autofocus and automatic stigmation on a misaligned scanning electron microscope turns defect inspection into a column-alignment problem. We built AgentSEM, a deterministic Python controller that aligns the beam, recovers focus, and solves all nine Virtual SEM tasks with fixed numerical routines rather than learned weights or language models. It tracks wire Fourier peaks to fix astigmatism and pairs radial edge profiles with halo widths on pillars. One operator solved all nine official tasks in one attempt each with zero touch alarms for 8,936.92 of 9,000 points. Pillar angle cost the most because time outweighed measurement error.\par}
+\vspace{1.5pt}
+{\bfseries \fontsize{13}{15}\selectfont 1. Microscope control\par}
+{\fontsize{11}{13}\selectfont Each Virtual SEM session starts with a misaligned column at an unknown stage position while only the grader knows the target [1, 2]. AgentSEM handles all nine tasks inside one Python program that reads images, meters, and alarms, then commands stage and lens moves via fixed numerical routines. Every run resets the stage to the origin at zero tilt and aligns the beam from gun transmission, crossover offset, aperture wobble, and stigmator-centering swing before a 100\texttimes{} survey. In wire searches, the lens focuses at 10~mm working distance, above the 3~mm minimum, and any touch alarm halts acquisition. Position targets must be sharp and at least 15 pixels wide [3].\par}
+{\fontsize{11}{13}\selectfont \textbf{Wire search.} Astigmatism stretches the probe along one axis, blurring one wire array while perpendicular wires stay sharp (Fig. 1a). Straddling a seam between orthogonal layers puts both pitches in one 2,000\texttimes{} backscatter field at 15~kV, where averaging along intact wires gives a Fourier pitch peak. Four scans step focus ($\pm$45~\textmu{}m) and the Y stigmator ($\pm$0.24) separately, needing a power-to-noise ratio above 25 along both axes. When the fine horizontal peak fell to 15.53, the coarse vertical array guided a stigmator update and repeated focus pair.\par}
+{\centering\includegraphics[width=.89\linewidth]{wires.png}\par}
+{\fontsize{10}{12}\selectfont \textbf{Figure 1.} One practice chip on a common intensity scale. At the same $-$45~\textmu{}m focus offset, the fine horizontal wires on the left reappear after adjustment. Their power-to-noise ratio rises from 15.53 in (a) to 2,252.05 in (b) (backscattered electrons, 2,000\texttimes{}, 15~kV). A 6,400\texttimes{} low-vacuum scan at 5~kV resolves the break in (c, arrow).\par}
+{\fontsize{11}{13}\selectfont A dark spot at 650\texttimes{} prompted a 6,400\texttimes{} backscatter check and an oblique 5~kV low-vacuum surface scan. After registering to the wire axes, a 180$^\circ$ patch rotation swaps the broken ends, and half their alignment shift locates the gap center. That estimate lay 141~nm from the 650\texttimes{} proposal, though only the final coordinate was graded.\par}
+\vspace{1.5pt}
+{\bfseries \fontsize{13}{15}\selectfont 2. Official results\par}
+{\fontsize{11}{13}\selectfont On 17 December 2026, registered operator agent-1 solved all nine official tasks in one attempt each, clearing eight on the initial build and pillar angle after an update under the same key (Table 1). Across 11 team entries, two other registrations scored 977.24 on pad crack and zero on pillar angle, so all nine counting scores came from agent-1.\par}
+{\fontsize{10}{12}\selectfont \textbf{Table 1.} Official results for agent-1. Images count retained scans; actions and server meter time (excluding simulator waits) stop at the last reading before submission, whereas elapsed time spans session opening to verdict.\par}
+{\fontsize{10.5}{12}\selectfont\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Task & Images & Actions & Meter (s) & Elapsed (s) & Points \\\midrule
 Unetched square & 2 & 4 & 0.747 & 5.696 & 998.82 \\
 Particle diameter & 4 & 7 & 1.742 & 13.974 & 997.82 \\
 Particle position & 5 & 8 & 2.277 & 18.158 & 996.82 \\
@@ -63,42 +36,20 @@ Pad crack & 2 & 4 & 0.994 & 6.505 & 995.64 \\
 Wire short & 8 & 10 & 2.188 & 17.334 & 995.18 \\
 Particle between electrodes & 12 & 14 & 2.573 & 21.589 & 986.08 \\
 Pillar angle & 37 & 39 & 13.789 & 64.541 & 973.46 \\
-\midrule
-Total & 80 & 100 & 27.449 & 173.933 & 8,936.92 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\clearpage
-\linespread{0.95}\selectfont
-\setlength{\parskip}{0pt}
-\setlength{\intextsep}{4pt}
-\setlength{\abovedisplayskip}{4pt}
-\setlength{\belowdisplayskip}{4pt}
-\setlength{\abovedisplayshortskip}{2pt}
-\setlength{\belowdisplayshortskip}{3pt}
-\titlespacing*{\section}{0pt}{6pt}{3pt}
-\renewcommand{\arraystretch}{0.94}
-Only the best score per task counts. Two of 11 entries left the total unchanged. The grader accepted an earlier pad crack answer (977.24 points) and later rejected a second automated operator's pillar angle answer (0 points). Organizers replay runs to verify scores~[3].
-
-The tasks specify tolerances, a reference time $t_{\mathrm{ref}}=900$~s and no dose term~[3]. For accepted answers,
-\[
- S=1000\,q\,\exp(-t/t_{\mathrm{ref}})-50A-100(n-1).
-\]
-Here $t$ is scored time, $A$ counts touch alarms and $n$ is the attempt number. Quality $q$ falls linearly from 1 at zero error to 0.5 at tolerance. Bounds allow for rounding and the full interval from the final wait to the verdict.
-
-Pillar angle cost 26.54 points. The controller averaged edge and halo estimates from six pillars. At 0.174--0.230\% inferred relative error, comparison with an exact answer at the same time assigns about 15.2--18.0 points to time and 8.5--11.3 to error. The particle between electrodes cost 13.92 points at an estimated 7.74--9.99~nm error within a 450~nm tolerance. The last meter readings attribute at least 30.36 of the 63.08 points lost to time.
-
-\section{Practice measurements}
-The archive replays the series in Table~2, recorded with the practice build before either scoring build. Each row gives one task's retained image count, actions through the last image and total wall time.
-\begin{table}[!ht]
-\centering
-\caption{Selected series. All nine first answers passed. Across builds and chips, 19 plans started, 17 opened all nine tasks and 11 passed all nine. Practice earns no points. Wall time includes setup and cleanup, unlike Table~1.}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Task & Images & Actions & Wall time (s) \\
-\midrule
+\midrule Total & 80 & 100 & 27.449 & 173.933 & 8,936.92 \\
+\bottomrule\end{tabular*}\par}
+\newpage
+{\bfseries \fontsize{13}{15}\selectfont 3. What cost points\par}
+{\fontsize{11}{13}\selectfont Each task capped an operator at 600~s of scored time, 150 actions, and one submission, with no dose penalty [3]. With zero alarms on all nine accepted runs, the score reduces to\par}
+{\centering $S = 1000\,q\,\exp[-t/(900\,\mathrm{s})],\qquad q = 1 - e/(2\tau).$\par}
+{\fontsize{11}{13}\selectfont Here $t$ is server meter time at submission, and quality $q$ falls linearly from 1 to 0.5 as error $e$ grows from zero to tolerance $\tau$. Across the nine tasks, time decay cost at least 30.36 points, while pillar angle and particle centering between electrodes accounted for 40.46 of the 63.08 points lost.\par}
+{\fontsize{11}{13}\selectfont The last meter reading bounds $t$ below, and adding the full interval from the last wait request to the verdict bounds it above. For pillar angle, $t$ lies in 13.79--16.34~s, so time cost 15.2--18.0 of its 26.54 lost points; inverting the score with $\pm$0.005 points for rounding gives 0.174--0.230\% relative error against a 10\% tolerance and 8.5--11.3 points for error. Particle centering between electrodes flipped that split, as a 7.7--10.0~nm error inside a 450~nm tolerance cost 8.5--11.1 of its 13.92 lost points versus 2.9--5.4 for time.\par}
+\vspace{1.5pt}
+{\bfseries \fontsize{13}{15}\selectfont 4. Practice measurements\par}
+{\fontsize{11}{13}\selectfont Before either scoring build ran officially, we logged a nine-task practice sweep on unscored Virtual SEM chips (Table 2). Every first answer passed in 179.50~s across 67 images and 87 actions. Across 19 started full-sweep plans over changing builds and chips, 17 opened all nine tasks and 11 passed all nine.\par}
+{\fontsize{10}{12}\selectfont \textbf{Table 2.} Selected unscored practice sweep. Actions and simulated instrument time (208.00~s total) stop at the last retained frames, whereas wall time includes setup and cleanup. Totals precede rounding.\par}
+{\fontsize{10.5}{12}\selectfont\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Task & Images & Actions & Wall time (s) \\\midrule
 Unetched square & 2 & 4 & 11.49 \\
 Particle diameter & 7 & 10 & 22.08 \\
 Particle position & 5 & 8 & 15.72 \\
@@ -108,31 +59,17 @@ Pad crack & 2 & 4 & 8.03 \\
 Wire short & 11 & 13 & 41.62 \\
 Particle between electrodes & 18 & 20 & 25.82 \\
 Pillar angle & 10 & 12 & 20.97 \\
-\midrule
-Total & 67 & 87 & 179.50 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The practice build passed both wire tasks with 16-bit images (Table~2). Before scoring, a later build used 8-bit streaming and passed the short in 20.28~s. On another chip the grader rejected the broken-wire view for poor sharpness after 27.01~s. Testing stopped after two of four planned starts. The chip, code and bit depth all changed, so the cause is unclear.
-
-\section{Discussion}
-\textbf{Wires.} The controller adjusted the beam using the periodic spacing of intact wires. Figure~1 shows one chip. Pressure drift obscures the stigmator's contribution to the gain. A later broken-wire view failed the sharpness check. The eight-task scoring build passed both wire tasks with 8-bit images in practice and official runs.
-
-\noindent\textbf{Pillars.} In practice the eight-task scoring build passed eight tasks but withheld the pillar angle. The pillar scoring build averaged edge and halo estimates. It met its bound on four of six practice chips but missed scatter and time targets. On the same official specimen the grader accepted the multi-pillar midpoint (about 0.2\% inferred relative error) and rejected a single-image estimate from one pillar (over 10\% relative error). With no fitted outer edge width, the image failed the sharpness check. The controller still submitted a fallback estimate from the rim and base. In the accepted run, time cost more points than error. The first usable pillar took 10.3 of 13.8~s on the meter.
-
-\noindent\textbf{Replay.} The archive reproduces the Table~2 answers but cannot reproduce the Table~1 scores.
-
-\noindent\textbf{Next experiment.} We would test faster focus recovery on pillars and repeat each task on new chips.
-
-\refs
-[1] D. Aguiam and J. Santos, INL. \href{https://github.com/daguiam/semtwin-hackathon}{github.com/daguiam/semtwin-hackathon}, accessed 17 Dec 2026.
-
-[2] \href{https://github.com/KalininGroup/2026_ML_for_Microscopy}{Challenge 3.2, github.com/KalininGroup/2026\_ML\_for\_Microscopy}, accessed 17 Dec 2026.
-
-[3] \href{https://virtual-sem-hackathon.bracara-photonics.com/guide}{virtual-sem-hackathon.bracara-photonics.com/guide} and \href{https://virtual-sem-hackathon.bracara-photonics.com/docs}{/docs}, accessed 17 Dec 2026.
-
-\textbf{Reproduction.} In AgentSEM.zip, \texttt{uv run -{}-frozen python -m agentsem.replay} replays the practice build (94b0e85) offline, recomputing nine answers from 67 images in about 9~s (six-CPU quota). We omit official images and answers because teams share specimens. Read the eight-task (2aa77a3) and pillar (b1871cf) code in scoring/ (five files omitted).
-
-\textbf{AI assistance.} Coding assistants helped develop and test the controller. None runs during a task. GPT-6.3 Astra drafted the paper and narration. Inkling v4.2 and Smaug helped edit. Chatterbox voiced the film.
+\midrule Total & 67 & 87 & 179.50 \\
+\bottomrule\end{tabular*}\par}
+\vspace{1.5pt}
+{\bfseries \fontsize{13}{15}\selectfont 5. Discussion\par}
+{\fontsize{11}{13}\selectfont \textbf{Wires.} Chamber pressure rose by 0.47~Pa toward 80~Pa between panels (a) and (b) of Fig. 1. Because gas scattering can damp contrast, that pair cannot isolate stigmation. In a later four-trial practice run stopped by its first miss, the short passed in 20.28~s, then the grader rejected a visible break after 27.01~s for poor sharpness. Chip, code, and bit depth all changed, so we cannot isolate one cause, though later 8-bit builds passed both wire tasks.\par}
+{\fontsize{11}{13}\selectfont \textbf{Pillars.} For 600~nm tall pillars, the tangent of the sidewall taper angle from vertical is the radial increase from rim to base divided by 600~nm. From 100,000\texttimes{} InLens top views at 1.5~kV, we extracted both that rim-to-base increase and the surrounding halo width. Across six usable pillars, we trimmed the extremes separately from edge angles and halo widths, mapped the mean halo width via practice calibration, and averaged the two angles.\par}
+{\fontsize{11}{13}\selectfont On the same official specimen, another operator fell back to one pillar after a failed sharpness check and exceeded 10\% error, though that uncontrolled contrast cannot isolate averaging's benefit. On six practice chips, the update met its error bounds on four chips but missed time and precision targets. In official scoring, the first usable pillar arrived at 10.3~s on the meter after focus and stigmation recovery, and the final 13.8~s exceeded the other eight tasks combined. Testing faster focus recovery on fresh chips is the clear next step.\par}
+{\fontsize{11}{13}\selectfont \textbf{Replay.} Because teams share official specimens, this archive omits official images, traces, and answers, so replay covers practice only. Real SEM transfer requires clearance checks and drift, settling, and beam calibration.\par}
+\vspace{1.5pt}
+{\bfseries \fontsize{13}{15}\selectfont References and reproduction\par}
+{\fontsize{10}{12}\selectfont [1] D. Aguiam and J. Santos, INL. \href{https://github.com/daguiam/semtwin-hackathon}{Virtual SEM}.   [2] \href{https://github.com/KalininGroup/2026_ML_for_Microscopy}{Challenge 3.2}.   [3] \href{https://virtual-sem-hackathon.bracara-photonics.com/guide}{Scoring guide} and \href{https://virtual-sem-hackathon.bracara-photonics.com/docs}{API reference}.\par}
+{\fontsize{10}{12}\selectfont \textbf{Reproduction.} Run \texttt{uv run -{}-frozen python -m agentsem.replay} to recompute nine practice answers from 67 images (94b0e85), median 9.42~s across three runs on a six-CPU quota. The scoring directory holds the eight-task build (2aa77a3) and pillar update (b1871cf), with 45 of 50 base files and pillar modules, omitting five credential, proxy, and private-export helpers.\par}
+{\fontsize{10}{12}\selectfont \textbf{AI assistance.} Coding assistants helped build and test the controller. GPT-6.3 Astra drafted the report and film script. Gemini 4 Neon, Inkling v4.2 and Smaug helped edit the paper. Chatterbox generated the narration.\par}
 \end{document}
